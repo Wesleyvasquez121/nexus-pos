@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEXUS POS | Punto de venta con facturación electrónica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#040915; --bg2:#071021; --bg3:#0b1830; --accent:#00ff87; --cyan:#00e5ff;
+  --text:#f8fafc; --mid:#94a3b8; --low:#64748b; --line:rgba(255,255,255,.08);
+  --accent-dim:rgba(0,255,135,.12); --accent-border:rgba(0,255,135,.35);
+  --font:'Montserrat',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+.grid-bg{background-image:linear-gradient(rgba(0,255,135,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,135,.045) 1px,transparent 1px);background-size:48px 48px}
+.tag{font-family:var(--mono);font-size:.78rem;letter-spacing:.14em;color:var(--accent);text-transform:uppercase}
+h1,h2,h3{line-height:1.15;letter-spacing:-.01em}
+h2{font-size:clamp(1.7rem,3.6vw,2.6rem);font-weight:800;margin:.5rem 0 1rem}
+.lead{color:var(--mid);font-size:1.08rem;max-width:640px}
+section{padding:88px 0;border-top:1px solid var(--line)}
+.btn{display:inline-flex;align-items:center;gap:.5rem;font-weight:700;border-radius:10px;padding:15px 26px;font-size:1rem;cursor:pointer;border:0;transition:transform .2s,box-shadow .2s}
+.btn-primary{background:var(--accent);color:#03130b;box-shadow:0 0 0 0 rgba(0,255,135,.5)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 10px 30px -8px rgba(0,255,135,.6)}
+.btn-ghost{border:1px solid var(--line);color:var(--text);background:rgba(255,255,255,.03)}
+.btn-ghost:hover{border-color:var(--accent-border)}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:26px}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:50;background:rgba(4,9,21,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;align-items:center;justify-content:space-between;height:68px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand svg{width:32px;height:32px;color:var(--accent)}
+.brand b{font-weight:800;font-size:1.05rem;letter-spacing:.02em}
+.brand small{display:block;font-family:var(--mono);font-size:.62rem;color:var(--mid);letter-spacing:.12em}
+.nav-links{display:flex;gap:26px;font-size:.9rem;color:var(--mid)}
+.nav-links a:hover{color:var(--text)}
+.nav-cta{padding:10px 18px;font-size:.88rem}
+
+/* HERO */
+.hero{padding:72px 0 90px;border:0;position:relative}
+.hero-in{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center}
+.hero h1{font-size:clamp(2.2rem,5vw,3.6rem);font-weight:800;margin:14px 0 18px}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero .lead{font-size:1.15rem;margin-bottom:30px}
+.hero-actions{display:flex;gap:14px;flex-wrap:wrap}
+.hero-trust{display:flex;gap:26px;margin-top:34px;flex-wrap:wrap}
+.hero-trust div{font-family:var(--mono);font-size:.8rem;color:var(--mid)}
+.hero-trust b{display:block;font-family:var(--font);font-size:1.5rem;color:var(--text)}
+
+/* MOCKUP */
+.device{background:#0a1426;border:1px solid rgba(0,229,255,.25);border-radius:18px;padding:12px;box-shadow:0 40px 90px -30px rgba(0,229,255,.35),0 0 0 1px rgba(255,255,255,.03) inset}
+.device-bar{display:flex;gap:6px;padding:4px 6px 10px}
+.device-bar i{width:10px;height:10px;border-radius:50%;background:#1f2b44}
+.pos{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;background:#071021;border-radius:10px;padding:12px;font-size:.72rem}
+.pos-h{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);color:var(--mid);font-size:.66rem;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.pos-h b{color:var(--accent)}
+.prods{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.prod{background:#0d1b33;border:1px solid var(--line);border-radius:8px;padding:9px 7px}
+.prod .sw{height:30px;border-radius:5px;margin-bottom:6px}
+.prod span{display:block;color:var(--text);font-weight:600;font-size:.66rem}
+.prod small{color:var(--accent);font-family:var(--mono);font-size:.62rem}
+.cart{background:#0d1b33;border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.cart .row{display:flex;justify-content:space-between;color:var(--mid);font-size:.66rem}
+.cart .tot{border-top:1px dashed var(--line);padding-top:7px;margin-top:3px;color:var(--text);font-weight:800;font-size:.85rem}
+.cart .emit{margin-top:auto;background:var(--accent);color:#03130b;text-align:center;border-radius:6px;padding:8px;font-weight:800;font-size:.7rem}
+.ticket{position:absolute;right:-34px;bottom:-78px;width:150px;background:#f8fafc;color:#0b1220;border-radius:10px;padding:12px;font-family:var(--mono);font-size:.55rem;box-shadow:0 20px 40px -10px rgba(0,0,0,.6);transform:rotate(4deg)}
+.ticket b{font-family:var(--font);font-size:.7rem;display:block}
+.ticket .ok{color:#059669;font-weight:700}
+.hero-visual{position:relative}
+.float{animation:float 6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px) rotate(4deg)}}
+
+/* PROBLEMA */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:36px}
+.pain li,.gain li{list-style:none;display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);color:var(--mid)}
+.pain li:last-child,.gain li:last-child{border:0}
+.pain .ic{color:#fb7185;font-family:var(--mono);font-weight:700}
+.gain .ic{color:var(--accent);font-family:var(--mono);font-weight:700}
+.pain h3,.gain h3{font-size:1.15rem;margin-bottom:8px}
+.gain{border-color:var(--accent-border);background:linear-gradient(180deg,rgba(0,255,135,.06),var(--bg2))}
+
+/* MOCKUP SECTION */
+.screens{display:grid;grid-template-columns:1.3fr 1fr;gap:22px;margin-top:36px;align-items:start}
+.screen{background:#0a1426;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.screen-top{display:flex;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:.72rem;color:var(--mid)}
+.screen-body{padding:18px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.kpi{background:#0d1b33;border-radius:10px;padding:12px}
+.kpi small{color:var(--mid);font-size:.7rem}
+.kpi b{display:block;font-size:1.25rem}
+.bars{display:flex;align-items:flex-end;gap:8px;height:120px;padding:10px;background:#0d1b33;border-radius:10px}
+.bars i{flex:1;background:linear-gradient(180deg,var(--cyan),rgba(0,229,255,.25));border-radius:4px 4px 0 0}
+.dte-list .it{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:.82rem}
+.pill{font-family:var(--mono);font-size:.68rem;padding:3px 8px;border-radius:20px}
+.pill.ok{background:rgba(0,255,135,.12);color:var(--accent)}
+.pill.cont{background:rgba(250,204,21,.12);color:#facc15}
+.caption{color:var(--low);font-size:.85rem;margin-top:10px}
+
+/* PASOS */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:36px;counter-reset:s}
+.step{position:relative}
+.step .n{font-family:var(--mono);font-size:2.4rem;font-weight:600;color:var(--accent);opacity:.9}
+.step h3{font-size:1.15rem;margin:8px 0}
+.step p{color:var(--mid);font-size:.95rem}
+.step:not(:last-child)::after{content:"→";position:absolute;right:-18px;top:44%;color:var(--low);font-size:1.3rem}
+
+/* VALOR */
+.value{display:grid;grid-template-columns:1.2fr 1fr;gap:22px;margin-top:36px;align-items:stretch}
+.vrow{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.vrow span{color:var(--mid)}
+.vrow b{font-family:var(--mono);white-space:nowrap}
+.vtotal{display:flex;justify-content:space-between;padding-top:16px;font-weight:800;font-size:1.1rem}
+.vtotal s{color:var(--low);font-family:var(--mono)}
+.price{text-align:center;display:flex;flex-direction:column;justify-content:center;border-color:var(--accent-border);background:radial-gradient(circle at 50% 0,rgba(0,255,135,.14),var(--bg2) 70%)}
+.price .big{font-size:4rem;font-weight:800;line-height:1}
+.price .big small{font-size:1.1rem;color:var(--mid);font-weight:500}
+.price .save{display:inline-block;margin:12px auto 18px;font-family:var(--mono);font-size:.8rem;color:var(--accent);background:var(--accent-dim);padding:5px 12px;border-radius:20px}
+.price ul{list-style:none;text-align:left;margin:0 auto 22px;color:var(--mid);font-size:.92rem}
+.price li{padding:4px 0}
+.price li::before{content:"✓ ";color:var(--accent);font-weight:700}
+
+/* PRUEBA SOCIAL */
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:36px}
+.ba .card h3{font-size:1.05rem;margin-bottom:12px}
+.before{border-color:rgba(251,113,133,.3)}
+.before h3{color:#fb7185}
+.after{border-color:var(--accent-border)}
+.after h3{color:var(--accent)}
+.ba ul{list-style:none;color:var(--mid);font-size:.93rem}
+.ba li{padding:7px 0;border-bottom:1px solid var(--line)}
+.testi{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:22px}
+.testi p{color:var(--text);font-size:.96rem;margin-bottom:16px}
+.who{display:flex;gap:12px;align-items:center}
+.av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#03130b}
+.who b{display:block;font-size:.9rem}
+.who small{color:var(--mid);font-size:.78rem}
+.note{color:var(--low);font-size:.8rem;margin-top:14px;font-family:var(--mono)}
+.real{margin-top:22px;display:flex;gap:16px;align-items:center;border-color:rgba(0,229,255,.3)}
+.real b{color:var(--cyan)}
+
+/* FAQ */
+.faq{margin-top:30px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+details{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+details[open]{border-color:var(--accent-border)}
+summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--accent);font-family:var(--mono);font-size:1.2rem}
+details[open] summary::after{content:"–"}
+details p{color:var(--mid);margin-top:10px;font-size:.94rem}
+
+/* CTA FINAL */
+.final{text-align:center;background:radial-gradient(ellipse at 50% 0,rgba(0,255,135,.12),transparent 60%)}
+.final h2{max-width:760px;margin-left:auto;margin-right:auto}
+.guar{display:inline-flex;gap:12px;align-items:center;margin:18px 0 30px;padding:12px 20px;border:1px dashed var(--accent-border);border-radius:12px;color:var(--text)}
+.guar svg{width:28px;height:28px;color:var(--accent)}
+footer{border-top:1px solid var(--line);padding:30px 0;color:var(--low);font-size:.82rem}
+.foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* PAGO */
+#pago{display:none;padding:48px 0 80px}
+section,#pago,header{scroll-margin-top:72px}
+body.view-pago #pago{display:block}
+body.view-pago main{display:none}
+.demo{background:rgba(250,204,21,.1);border:1px solid rgba(250,204,21,.35);color:#fde68a;border-radius:10px;padding:12px 16px;font-size:.88rem;margin-bottom:26px}
+.checkout{display:grid;grid-template-columns:1.25fr 1fr;gap:24px;align-items:start}
+.checkout h2{font-size:1.8rem}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.field label{font-size:.84rem;color:var(--mid);font-weight:600}
+.field input{width:100%;min-width:0;background:#0a1426;border:1px solid var(--line);border-radius:10px;padding:13px 14px;color:var(--text);font-family:var(--mono);font-size:.95rem;outline:none}
+.field input:focus{border-color:var(--accent-border);box-shadow:0 0 0 3px var(--accent-dim)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.checkout>*{min-width:0}
+.brands{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:6px 0 20px}
+.brand-opt{border:1px solid var(--line);border-radius:10px;padding:12px 6px;text-align:center;cursor:pointer;background:#0a1426;font-weight:800;font-size:.8rem;transition:.2s}
+.brand-opt small{display:block;font-weight:500;color:var(--mid);font-size:.66rem;margin-top:2px}
+.brand-opt.sel{border-color:var(--accent);background:var(--accent-dim)}
+.b-visa{color:#93c5fd;font-style:italic;letter-spacing:.04em}
+.b-mc{color:#fdba74}
+.b-amex{color:#67e8f9}
+.b-din{color:#c4b5fd}
+.summary .vrow:last-of-type{border:0}
+.pay-btn{width:100%;justify-content:center;margin-top:6px}
+.secure{display:flex;gap:8px;align-items:center;color:var(--mid);font-size:.8rem;margin-top:14px;font-family:var(--mono)}
+.okbox{display:none;text-align:center;padding:30px}
+.okbox.show{display:block}
+.okbox .chk{width:64px;height:64px;border-radius:50%;background:var(--accent-dim);color:var(--accent);display:grid;place-items:center;margin:0 auto 16px;font-size:2rem}
+.back{color:var(--mid);font-size:.9rem;display:inline-block;margin-bottom:18px}
+.back:hover{color:var(--accent)}
+
+@media (max-width:900px){
+  .nav-links{display:none}
+  .hero-in,.two,.screens,.value,.ba,.checkout{grid-template-columns:1fr}
+  .steps,.testi{grid-template-columns:1fr}
+  .step:not(:last-child)::after{content:"↓";right:auto;left:0;top:auto;bottom:-22px}
+  .faq{grid-template-columns:1fr}
+  .ticket{right:4px;bottom:-70px;width:128px}
+  .hero-visual{margin-bottom:56px}
+  section{padding:64px 0}
+  .hero{padding-top:40px}
+}
+@media (max-width:520px){
+  .prods{grid-template-columns:repeat(2,1fr)}
+  .pos{grid-template-columns:1fr}
+  .kpis{grid-template-columns:1fr 1fr}
+  .brands{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .nav-cta{display:none}
+  .hero-trust{gap:18px}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <a href="#inicio" class="brand" aria-label="NEXUS POS">
+      <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
+        <path d="M50 14 L76 24 L76 56 L50 84 L24 56 L24 24 Z" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M24 24 L50 48 L76 56" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M50 14 L50 84" stroke="currentColor" stroke-width="5"/>
+        <circle cx="50" cy="48" r="6" fill="currentColor"/>
+      </svg>
+      <div><b>NEXUS POS</b><small>BY NEXUS GUARD</small></div>
+    </a>
+    <div class="nav-links">
+      <a href="#problema">Problema</a><a href="#producto">Producto</a><a href="#pasos">Cómo funciona</a><a href="#precio">Precio</a><a href="#faq">FAQ</a>
+    </div>
+    <a href="#pago" class="btn btn-primary nav-cta">Contratar ahora</a>
+  </div>
+</nav>
+
+<main id="inicio">
+<!-- 1. HERO -->
+<header class="hero grid-bg">
+  <div class="wrap hero-in">
+    <div>
+      <span class="tag">// Punto de venta + facturación electrónica DTE</span>
+      <h1>Vende, factura y cuadra caja <em>en una sola pantalla.</em></h1>
+      <p class="lead">NEXUS POS es el punto de venta a la medida para los negocios del oriente de El Salvador: cada venta emite su DTE a Hacienda al instante, sin intermediarios y sin hacer nada a mano.</p>
+      <div class="hero-actions">
+        <a href="#pago" class="btn btn-primary">Empezar con 30 días de garantía →</a>
+        <a href="#pasos" class="btn btn-ghost">Ver cómo funciona</a>
+      </div>
+      <div class="hero-trust">
+        <div><b>&lt; 3 s</b>por DTE emitido</div>
+        <div><b>774</b>actividades económicas</div>
+        <div><b>&lt; 45 min</b>soporte presencial</div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="device">
+        <div class="device-bar"><i></i><i></i><i></i></div>
+        <div class="pos">
+          <div class="pos-h"><span>CAJA 01 · SUCURSAL CENTRO</span><b>● EN LÍNEA CON HACIENDA</b></div>
+          <div class="prods">
+            <div class="prod"><div class="sw" style="background:linear-gradient(135deg,#f472b6,#fb923c)"></div><span>Sorbete fresa</span><small>$1.25</small></div>
+            <div class="prod"><div class="sw" style="background:linear-gradient(135deg,#a78bfa,#60a5fa)"></div><span>Paleta uva</span><small>$0.75</small></div>
+            <div class="prod"><div class="sw" style="background:linear-gradient(135deg,#fbbf24,#f97316)"></div><span>Banana split</span><small>$3.50</small></div>
+            <div class="prod"><div class="sw" style="background:linear-gradient(135deg,#34d399,#22d3ee)"></div><span>Malteada</span><small>$2.75</small></div>
+            <div class="prod"><div class="sw" style="background:linear-gradient(135deg,#f87171,#e879f9)"></div><span>Cono doble</span><small>$1.80</small></div>
+            <div class="prod"><div class="sw" style="background:linear-gradient(135deg,#94a3b8,#cbd5e1)"></div><span>Litro vainilla</span><small>$4.50</small></div>
+          </div>
+          <div class="cart">
+            <div class="row"><span>2 × Sorbete fresa</span><span>$2.50</span></div>
+            <div class="row"><span>1 × Banana split</span><span>$3.50</span></div>
+            <div class="row"><span>1 × Malteada</span><span>$2.75</span></div>
+            <div class="row tot"><span>TOTAL</span><span>$8.75</span></div>
+            <div class="emit">EMITIR FACTURA DTE</div>
+          </div>
+        </div>
+      </div>
+      <div class="ticket float" aria-hidden="true">
+        <b>Factura electrónica</b>
+        Cód. generación<br>4F2A-91C0-…-7B3E<br>
+        Sello: <span class="ok">RECIBIDO ✓</span><br><br>
+        <svg viewBox="0 0 21 21" width="64" height="64" shape-rendering="crispEdges"><rect width="21" height="21" fill="#fff"/><path fill="#0b1220" d="M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2zM14 0h7v7h-7zm1 1v5h5V1zm1 1h3v3h-3zM0 14h7v7H0zm1 1v5h5v-5zm1 1h3v3H2zM8 0h1v2H8zM10 1h2v1h-2zM9 3h2v2H9zM12 4h1v3h-1zM8 6h2v1H8zM0 8h2v1H0zM3 8h3v1H3zM8 8h4v1H8zM13 8h1v2h-1zM15 8h2v1h-2zM18 8h3v1h-3zM1 10h2v1H1zM5 10h3v2H5zM9 10h2v1H9zM14 11h3v1h-3zM19 10h2v2h-2zM8 12h1v3H8zM10 13h3v1h-3zM16 13h2v2h-2zM19 14h2v1h-2zM9 16h2v2H9zM12 15h2v2h-2zM15 17h3v1h-3zM19 17h2v4h-2zM8 19h3v2H8zM12 19h2v1h-2zM15 19h2v2h-2z"/></svg>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- 2. PROBLEMA Y SOLUCIÓN -->
+<section id="problema">
+  <div class="wrap">
+    <span class="tag">// 01 · El problema</span>
+    <h2>¿Tu negocio todavía factura como en 2015?</h2>
+    <p class="lead">La facturación electrónica ya es obligatoria, pero la mayoría de negocios de oriente la resuelve con parches: un sistema para vender, otro para facturar y un Excel para cuadrar.</p>
+    <div class="two">
+      <div class="card pain">
+        <h3>Lo que vives hoy</h3>
+        <ul>
+          <li><span class="ic">✕</span>¿Pierdes horas al cierre del día cuadrando caja e inventario en Excel?</li>
+          <li><span class="ic">✕</span>¿Tu proveedor de facturación transmite cada media hora y te deja DTE pendientes o rechazados?</li>
+          <li><span class="ic">✕</span>¿Pagas por un sistema genérico que no se adapta a cómo vendes?</li>
+          <li><span class="ic">✕</span>¿Cuando algo falla, el soporte está en San Salvador y tarda de 48 a 72 horas?</li>
+        </ul>
+      </div>
+      <div class="card gain">
+        <h3>Cómo lo resuelve NEXUS POS</h3>
+        <ul>
+          <li><span class="ic">✓</span>Venta, DTE e inventario en el mismo sistema: el cierre de caja se genera solo.</li>
+          <li><span class="ic">✓</span>Cada factura se firma, se envía a Hacienda y se entrega al cliente al instante, con QR.</li>
+          <li><span class="ic">✓</span>Lo configuramos a la medida de tu negocio: tus productos, tus sucursales y tu forma de cobrar.</li>
+          <li><span class="ic">✓</span>Somos de San Miguel: soporte presencial en menos de 45 minutos en el corredor oriental.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. MOCKUP DEL PRODUCTO -->
+<section id="producto" class="grid-bg">
+  <div class="wrap">
+    <span class="tag">// 02 · El producto</span>
+    <h2>Así se ve tu negocio desde NEXUS POS</h2>
+    <p class="lead">Un panel claro para el dueño y una caja rápida para el cajero. Funciona en computadora, tablet o celular.</p>
+    <div class="screens">
+      <div class="screen">
+        <div class="screen-top"><span>PANEL · HOY</span><span>15/11/2026</span></div>
+        <div class="screen-body">
+          <div class="kpis">
+            <div class="kpi"><small>Ventas del día</small><b>$1,248.60</b></div>
+            <div class="kpi"><small>DTE emitidos</small><b>186</b></div>
+            <div class="kpi"><small>Ticket promedio</small><b>$6.71</b></div>
+          </div>
+          <div class="bars" aria-hidden="true">
+            <i style="height:35%"></i><i style="height:48%"></i><i style="height:42%"></i><i style="height:66%"></i><i style="height:58%"></i><i style="height:80%"></i><i style="height:92%"></i><i style="height:74%"></i><i style="height:60%"></i><i style="height:52%"></i>
+          </div>
+          <p class="caption">Ventas por hora, actualizadas en tiempo real.</p>
+        </div>
+      </div>
+      <div class="screen">
+        <div class="screen-top"><span>DOCUMENTOS DTE</span><span>ÚLTIMOS 4</span></div>
+        <div class="screen-body dte-list">
+          <div class="it"><span>Factura · $8.75</span><span class="pill ok">RECIBIDO</span></div>
+          <div class="it"><span>Crédito fiscal · $142.00</span><span class="pill ok">RECIBIDO</span></div>
+          <div class="it"><span>Factura · $3.50</span><span class="pill cont">CONTINGENCIA</span></div>
+          <div class="it"><span>Nota de crédito · $12.00</span><span class="pill ok">RECIBIDO</span></div>
+          <p class="caption">Si Hacienda no responde, el DTE queda en contingencia y se reenvía solo cuando vuelve el servicio.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. CÓMO FUNCIONA -->
+<section id="pasos">
+  <div class="wrap">
+    <span class="tag">// 03 · Cómo funciona</span>
+    <h2>Empiezas a facturar en 3 pasos</h2>
+    <div class="steps">
+      <div class="card step"><div class="n">01</div><h3>Te visitamos</h3><p>Un ingeniero llega a tu negocio, revisa cómo vendes y define contigo los productos, precios y sucursales.</p></div>
+      <div class="card step"><div class="n">02</div><h3>Lo configuramos</h3><p>Cargamos tu catálogo, conectamos tu firma electrónica con Hacienda y capacitamos a tus cajeros.</p></div>
+      <div class="card step"><div class="n">03</div><h3>Vendes y facturas</h3><p>Desde el primer día cada venta emite su DTE. Tú solo revisas el panel y el cierre de caja.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. DESGLOSE DE VALOR -->
+<section id="precio" class="grid-bg">
+  <div class="wrap">
+    <span class="tag">// 04 · Lo que recibes</span>
+    <h2>Todo lo que incluye, y lo que pagas hoy</h2>
+    <div class="value">
+      <div class="card">
+        <div class="vrow"><span>Punto de venta a la medida (cajas, sucursales, inventario)</span><b>$45/mes</b></div>
+        <div class="vrow"><span>Módulo de facturación electrónica DTE</span><b>$35/mes</b></div>
+        <div class="vrow"><span>Firma y transmisión directa a Hacienda, con contingencia</span><b>$20/mes</b></div>
+        <div class="vrow"><span>Soporte técnico presencial en oriente (&lt; 45 min)</span><b>$25/mes</b></div>
+        <div class="vrow"><span>Actualizaciones por cambios de Hacienda</span><b>$15/mes</b></div>
+        <div class="vrow"><span>Implementación y capacitación de tu personal</span><b>$150 único</b></div>
+        <div class="vtotal"><span>Valor total</span><s>$140/mes + $150</s></div>
+      </div>
+      <div class="card price">
+        <span class="tag">Plan Negocio</span>
+        <div class="big">$29<small>/mes</small></div>
+        <span class="save">Ahorras $111 al mes · implementación gratis</span>
+        <ul>
+          <li>1 sucursal y hasta 3 cajas</li>
+          <li>DTE ilimitados</li>
+          <li>Soporte presencial incluido</li>
+          <li>Sin contrato de permanencia</li>
+        </ul>
+        <a href="#pago" class="btn btn-primary" style="justify-content:center">Quiero este plan →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. PRUEBA SOCIAL -->
+<section id="prueba">
+  <div class="wrap">
+    <span class="tag">// 05 · Antes y después</span>
+    <h2>Del caos del cuaderno al cierre automático</h2>
+    <div class="ba">
+      <div class="card before">
+        <h3>✕ Antes</h3>
+        <ul>
+          <li>Ventas anotadas a mano y pasadas a Excel por la noche.</li>
+          <li>Facturas hechas aparte, con errores de NIT o de montos.</li>
+          <li>Inventario que nunca cuadra con lo vendido.</li>
+          <li>45 minutos o más para cerrar caja cada día.</li>
+        </ul>
+      </div>
+      <div class="card after">
+        <h3>✓ Después</h3>
+        <ul>
+          <li>Cada venta queda registrada al momento, con su DTE.</li>
+          <li>Los datos del cliente se validan antes de enviar a Hacienda.</li>
+          <li>El inventario baja solo con cada venta.</li>
+          <li>El cierre de caja se genera con un clic.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="testi">
+      <div class="card"><p>"Antes cerraba caja a las 9 de la noche con la calculadora. Ahora el sistema me da el cierre y yo solo lo reviso."</p><div class="who"><div class="av" style="background:#f472b6">M</div><div><b>María, 41 años</b><small>Dueña de heladería · San Miguel</small></div></div></div>
+      <div class="card"><p>"Lo que más me importaba era no tener líos con Hacienda. Cada factura sale con su sello y su QR al instante."</p><div class="who"><div class="av" style="background:#fbbf24">J</div><div><b>José, 35 años</b><small>Ferretería · Usulután</small></div></div></div>
+      <div class="card"><p>"Cuando algo falla no espero tres días: el técnico llega el mismo día porque están aquí cerca."</p><div class="who"><div class="av" style="background:#22d3ee">K</div><div><b>Karla, 29 años</b><small>Minisúper · La Unión</small></div></div></div>
+    </div>
+    <p class="note">* Testimonios ilustrativos basados en nuestros Buyer Personas.</p>
+    <div class="card real">
+      <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#00e5ff" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+      <div><b>Ya en producción:</b> <span style="color:var(--mid)">el núcleo de NEXUS POS opera hoy en Sarita POS (Helados Sarita), con las 774 actividades económicas del catálogo oficial de Hacienda implementadas.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. FAQ -->
+<section id="faq" class="grid-bg">
+  <div class="wrap">
+    <span class="tag">// 06 · Preguntas frecuentes</span>
+    <h2>Lo que nos preguntan antes de empezar</h2>
+    <div class="faq">
+      <details><summary>¿Necesito descargar o instalar algo?</summary><p>No. NEXUS POS funciona desde el navegador en computadora, tablet o celular. Si prefieres, también lo instalamos como aplicación de escritorio en tu caja.</p></details>
+      <details><summary>¿Mis datos están seguros?</summary><p>Sí. La información viaja cifrada, se respalda todos los días y tu firma electrónica se guarda protegida. Solo tú y las personas que autorices pueden ver tus ventas.</p></details>
+      <details><summary>¿Qué pasa si se va el internet o Hacienda no responde?</summary><p>Sigues vendiendo. Los DTE quedan en modo contingencia y el sistema los envía automáticamente cuando vuelve la conexión, como lo exige la normativa.</p></details>
+      <details><summary>¿Sirve para mi tipo de negocio?</summary><p>Sí. Tenemos implementadas las 774 actividades económicas del catálogo de Hacienda, y adaptamos el sistema a cómo vendes: por unidad, por peso, por servicio o por mesa.</p></details>
+      <details><summary>¿Qué documentos puedo emitir?</summary><p>Factura, comprobante de crédito fiscal, notas de crédito y débito, y los demás documentos tributarios electrónicos que tu negocio necesite.</p></details>
+      <details><summary>¿Necesito saber de computación?</summary><p>No. Capacitamos a tu personal en tu propio negocio y la caja está diseñada para que una venta se haga en pocos toques.</p></details>
+      <details><summary>¿Cuánto tiempo tarda la implementación?</summary><p>En la mayoría de negocios pequeños quedas facturando en 3 a 5 días hábiles, desde la visita hasta la primera venta.</p></details>
+      <details><summary>¿Cómo cancelo?</summary><p>Sin contratos de permanencia: avisas con 15 días de anticipación y te entregamos un respaldo completo de tus ventas y documentos.</p></details>
+      <details><summary>¿Puedo usarlo en varias sucursales?</summary><p>Sí. Cada sucursal y caja se detecta según el usuario que inicia sesión, y desde el panel ves el consolidado de todas.</p></details>
+      <details><summary>¿Cómo recibo soporte?</summary><p>Por WhatsApp y teléfono, y de forma presencial en menos de 45 minutos dentro del corredor oriental.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- 8. GARANTÍA Y CTA FINAL -->
+<section class="final">
+  <div class="wrap">
+    <span class="tag">// 07 · Sin riesgo</span>
+    <h2>Factura bien desde mañana. Si no te convence, te devolvemos tu dinero.</h2>
+    <div class="guar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/></svg>
+      <span><b>Garantía de 30 días:</b> si NEXUS POS no te ahorra tiempo, te devolvemos el 100 % de tu primer pago.</span>
+    </div>
+    <div><a href="#pago" class="btn btn-primary">Contratar NEXUS POS por $29/mes →</a></div>
+  </div>
+</section>
+</main>
+
+<!-- PÁGINA DE PAGO -->
+<div id="pago">
+  <div class="wrap">
+    <a href="#inicio" class="back">← Volver a la página principal</a>
+    <div class="demo"><b>Página de pago de demostración.</b> Este formulario es parte de un proyecto académico: no procesa cobros ni envía ni guarda ningún dato. No ingreses datos de una tarjeta real.</div>
+    <div class="checkout">
+      <div class="card" id="formCard">
+        <h2>Completa tu contratación</h2>
+        <p class="lead" style="margin-bottom:22px">Elige la tarjeta con la que deseas pagar.</p>
+        <form id="payForm" autocomplete="off" novalidate>
+          <div class="brands" role="radiogroup" aria-label="Marca de tarjeta">
+            <div class="brand-opt sel" data-b="Visa" role="radio" aria-checked="true" tabindex="0"><span class="b-visa">VISA</span><small>Crédito / débito</small></div>
+            <div class="brand-opt" data-b="Mastercard" role="radio" aria-checked="false" tabindex="0"><span class="b-mc">Mastercard</span><small>Crédito / débito</small></div>
+            <div class="brand-opt" data-b="American Express" role="radio" aria-checked="false" tabindex="0"><span class="b-amex">AMEX</span><small>Crédito</small></div>
+            <div class="brand-opt" data-b="Diners Club" role="radio" aria-checked="false" tabindex="0"><span class="b-din">Diners</span><small>Crédito</small></div>
+          </div>
+          <div class="field"><label for="nm">Nombre como aparece en la tarjeta</label><input id="nm" placeholder="NOMBRE APELLIDO"></div>
+          <div class="field"><label for="em">Correo para tu factura</label><input id="em" placeholder="tucorreo@negocio.com"></div>
+          <div class="field"><label for="cn">Número de tarjeta (<span id="bname">Visa</span>)</label><input id="cn" inputmode="numeric" placeholder="4242 4242 4242 4242" maxlength="19"></div>
+          <div class="row2">
+            <div class="field"><label for="ex">Vencimiento</label><input id="ex" placeholder="MM/AA" maxlength="5"></div>
+            <div class="field"><label for="cv">CVV</label><input id="cv" placeholder="123" maxlength="4"></div>
+          </div>
+          <button class="btn btn-primary pay-btn" type="submit">Pagar $29.00 (simulación)</button>
+          <div class="secure">🔒 Conexión cifrada · Pago de demostración</div>
+        </form>
+        <div class="okbox" id="okBox">
+          <div class="chk">✓</div>
+          <h2>¡Pago simulado con éxito!</h2>
+          <p class="lead" style="margin:0 auto">Esta es una demostración: no se realizó ningún cobro. En un caso real, aquí recibirías tu factura electrónica y la fecha de visita de nuestro ingeniero.</p>
+          <a href="#inicio" class="btn btn-ghost" style="margin-top:22px">Volver al inicio</a>
+        </div>
+      </div>
+      <div class="card summary">
+        <span class="tag">Resumen del pedido</span>
+        <h3 style="margin:10px 0 6px;font-size:1.3rem">NEXUS POS · Plan Negocio</h3>
+        <p style="color:var(--mid);font-size:.9rem;margin-bottom:10px">Facturación mensual · sin permanencia</p>
+        <div class="vrow"><span>Plan Negocio (1 mes)</span><b>$25.66</b></div>
+        <div class="vrow"><span>IVA (13 %)</span><b>$3.34</b></div>
+        <div class="vrow"><span>Implementación y capacitación</span><b style="color:var(--accent)">$0.00</b></div>
+        <div class="vtotal"><span>Total hoy</span><span>$29.00</span></div>
+        <div class="guar" style="margin:20px 0 0;font-size:.85rem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/></svg><span>Garantía de devolución de 30 días.</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap foot">
+    <span>© 2026 NEXUS GUARD, S.A. de C.V. · San Miguel, El Salvador · contacto@nexusguard.sv</span>
+    <span>Proyecto académico · Emprendimiento · UGB</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  function route(){
+    var h=location.hash.replace('#','');
+    if(h==='pago'){document.body.classList.add('view-pago');setTimeout(function(){window.scrollTo(0,0)},0);}
+    else{
+      var wasPago=document.body.classList.contains('view-pago');
+      document.body.classList.remove('view-pago');
+      if(wasPago&&(h===''||h==='inicio'))window.scrollTo(0,0);
+    }
+  }
+  window.addEventListener('hashchange',route);route();
+
+  var opts=document.querySelectorAll('.brand-opt');
+  var ph={'Visa':'4242 4242 4242 4242','Mastercard':'5555 5555 5555 4444','American Express':'3782 822463 10005','Diners Club':'3056 9309 0259 04'};
+  opts.forEach(function(o){
+    function pick(){opts.forEach(function(x){x.classList.remove('sel');x.setAttribute('aria-checked','false')});
+      o.classList.add('sel');o.setAttribute('aria-checked','true');
+      document.getElementById('bname').textContent=o.dataset.b;
+      document.getElementById('cn').placeholder=ph[o.dataset.b];}
+    o.addEventListener('click',pick);
+    o.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pick();}});
+  });
+  var cn=document.getElementById('cn');
+  cn.addEventListener('input',function(){var v=cn.value.replace(/\D/g,'').slice(0,16);cn.value=v.replace(/(.{4})/g,'$1 ').trim();});
+  var ex=document.getElementById('ex');
+  ex.addEventListener('input',function(){var v=ex.value.replace(/\D/g,'').slice(0,4);ex.value=v.length>2?v.slice(0,2)+'/'+v.slice(2):v;});
+  document.getElementById('payForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    this.reset();
+    this.style.display='none';
+    document.getElementById('okBox').classList.add('show');
+  });
+})();
+</script>
+</body>
+</html>
