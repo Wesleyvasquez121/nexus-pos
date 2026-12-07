@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contratar Plan Negocio · Pasarela simulada · NEXUS POS</title>
+<meta name="description" content="Pasarela de pago simulada del PMV de NEXUS POS. Prueba el flujo de contratación de 5 pasos sin realizar cobros reales ni guardar tarjetas.">
+<meta name="theme-color" content="#0b1219">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none'%3E%3Crect width='100' height='100' rx='22' fill='%230b1219'/%3E%3Cpath d='M50 18 L76 28 L76 56 L50 82 L24 56 L24 28 Z M24 28 L50 50 L76 56 M50 18 L50 82' stroke='%2322c3a6' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="pmv.css">
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-logo" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M50 14 L76 26 L76 58 L50 86 L24 58 L24 26 Z"/><path d="M24 26 L50 50 L76 58"/><path d="M50 14 L50 86"/></symbol>
+    <symbol id="i-escudo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+  </defs>
+</svg>
+
+<div class="ban" role="note">Pasarela de demostración, no ingreses una tarjeta real · Simulación sin cobro ni envío de datos</div>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="index.html" data-nx aria-label="NEXUS POS, volver a la página principal"><svg aria-hidden="true" style="color:var(--ac)"><use href="#i-logo"/></svg><span>NEXUS <b>POS</b></span></a>
+    <a class="btn btn-o btn-s" href="index.html" data-nx>← Volver a la página</a>
+  </div>
+</header>
+
+<main id="contenido" class="pay-wrap">
+  <ol class="stepper" aria-label="Pasos de la contratación">
+    <li data-step="1" class="on" aria-current="step">Plan</li>
+    <li data-step="2">Negocio</li>
+    <li data-step="3">Tarjeta</li>
+    <li data-step="4">Verificación</li>
+    <li data-step="5">Resultado</li>
+  </ol>
+
+  <div class="gw">
+    <div class="alert warn" role="note">
+      <strong>Pasarela de demostración, no ingreses una tarjeta real.</strong> Esta simulación no se conecta a ningún banco ni guarda tus datos.
+    </div>
+
+    <div id="liveAnnounce" class="sr-only" role="status" aria-live="polite"></div>
+
+    <!-- PASO 1: RESUMEN DEL PLAN -->
+    <section id="paso-1" data-panel="1" aria-labelledby="h-paso-1" style="padding:0;border:0">
+      <h1 id="h-paso-1" tabindex="-1">1. Elige tu modalidad del Plan Negocio</h1>
+      <p class="mut">Incluye 1 punto de venta con facturación electrónica DTE, modo contingencia, inventario, cierre de caja, libros de IVA y soporte por WhatsApp.</p>
+
+      <fieldset style="border:0;padding:0;margin:0">
+        <legend class="sr-only">Periodicidad del Plan Negocio</legend>
+        <div class="seg">
+          <label for="plan-mensual">
+            <input type="radio" name="plan" id="plan-mensual" value="mensual" checked>
+            <b>$29 /mes</b>
+            <small>Cobro mensual · precio ilustrativo</small>
+          </label>
+          <label for="plan-anual">
+            <input type="radio" name="plan" id="plan-anual" value="anual">
+            <b>$290 /año</b>
+            <small>Ahorras 2 meses · ilustrativo</small>
+          </label>
+        </div>
+      </fieldset>
+
+      <div aria-live="polite">
+        <div class="sumrow"><span id="sum-plan-label">Plan Negocio (Mensual)</span><span id="sum-subtotal">$25.66</span></div>
+        <div class="sumrow"><span>IVA 13% incluido</span><span id="sum-iva">$3.34</span></div>
+        <div class="sumrow t"><span>Total (simulado)</span><span id="sum-total">$29.00</span></div>
+      </div>
+      <p class="mut" style="font-size:.82rem;margin-top:8px">Nota: la modalidad anual es únicamente ilustrativa para el PMV y no representa una oferta comercial vigente.</p>
+
+      <div class="actions">
+        <a class="btn btn-o" href="index.html" data-nx>Volver a la página</a>
+        <button type="button" class="btn btn-p" id="btn-p1-next">Continuar</button>
+      </div>
+    </section>
+
+    <!-- PASO 2: DATOS DEL NEGOCIO Y CORREO -->
+    <section id="paso-2" data-panel="2" aria-labelledby="h-paso-2" hidden style="padding:0;border:0">
+      <h1 id="h-paso-2" tabindex="-1">2. Datos de tu negocio</h1>
+      <p class="mut">Usamos estos datos solo para generar el comprobante en pantalla durante esta demostración; no se guardan ni se envían.</p>
+
+      <form id="form-negocio" novalidate>
+        <div id="err-p2-summary" class="alert err" role="alert" aria-live="assertive" hidden></div>
+
+        <label for="biz-name">Nombre del negocio *</label>
+        <input id="biz-name" name="bizName" type="text" autocomplete="organization" required placeholder="Ej. Heladería San Miguel" aria-describedby="err-biz-name">
+        <div id="err-biz-name" class="field-err" role="alert" aria-live="polite"></div>
+
+        <label for="biz-email">Correo electrónico *</label>
+        <input id="biz-email" name="bizEmail" type="email" autocomplete="email" required placeholder="ejemplo@tunegocio.sv" aria-describedby="err-biz-email">
+        <div id="err-biz-email" class="field-err" role="alert" aria-live="polite"></div>
+
+        <label for="biz-phone">Teléfono / WhatsApp (opcional)</label>
+        <input id="biz-phone" name="bizPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ej. 7000-0000" aria-describedby="err-biz-phone">
+        <div id="err-biz-phone" class="field-err" role="alert" aria-live="polite"></div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-o" id="btn-p2-back">Atrás</button>
+          <button type="submit" class="btn btn-p" id="btn-p2-next">Continuar al pago</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- PASO 3: TARJETA -->
+    <section id="paso-3" data-panel="3" aria-labelledby="h-paso-3" hidden style="padding:0;border:0">
+      <h1 id="h-paso-3" tabindex="-1">3. Datos de tarjeta (simulada)</h1>
+      <p class="mut">Tarjetas de prueba: <code>4242 4242 4242 4242</code> (aprueba) o <code>4000 0000 0000 0002</code> (rechaza).</p>
+
+      <form id="form-tarjeta" novalidate>
+        <div id="err-p3-summary" class="alert err" role="alert" aria-live="assertive" hidden></div>
+
+        <label for="card-holder">Nombre en la tarjeta *</label>
+        <input id="card-holder" name="cardHolder" type="text" autocomplete="cc-name" required placeholder="Nombre como aparece en la tarjeta" aria-describedby="err-card-holder">
+        <div id="err-card-holder" class="field-err" role="alert" aria-live="polite"></div>
+
+        <label for="card-number">Número de tarjeta *</label>
+        <div class="cardbox">
+          <input id="card-number" name="cardNumber" type="text" inputmode="numeric" autocomplete="cc-number" maxlength="19" required placeholder="4242 4242 4242 4242" aria-describedby="err-card-number" style="padding-right:108px">
+          <span id="card-brand" class="brand" aria-live="polite" hidden></span>
+        </div>
+        <div id="err-card-number" class="field-err" role="alert" aria-live="polite"></div>
+
+        <div class="row2">
+          <div>
+            <label for="card-exp">Vencimiento (MM/AA) *</label>
+            <input id="card-exp" name="cardExp" type="text" inputmode="numeric" autocomplete="cc-exp" maxlength="5" required placeholder="12/28" aria-describedby="err-card-exp">
+            <div id="err-card-exp" class="field-err" role="alert" aria-live="polite"></div>
+          </div>
+          <div>
+            <label for="card-cvc">CVC *</label>
+            <input id="card-cvc" name="cardCvc" type="text" inputmode="numeric" autocomplete="cc-csc" maxlength="4" required placeholder="123" aria-describedby="err-card-cvc">
+            <div id="err-card-cvc" class="field-err" role="alert" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <div class="sumrow t" style="margin-top:12px">
+          <span>Total a simular</span>
+          <span id="p3-total">$29.00</span>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-o" id="btn-p3-back">Atrás</button>
+          <button type="submit" class="btn btn-p" id="btn-p3-next">Verificar tarjeta</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- PASO 4: VERIFICACIÓN 3-D SECURE SIMULADA -->
+    <section id="paso-4" data-panel="4" aria-labelledby="h-paso-4" hidden style="padding:0;border:0">
+      <h1 id="h-paso-4" tabindex="-1">4. Verificación 3-D Secure (simulada)</h1>
+      <p class="mut">Enviamos un código ficticio de 6 dígitos a <strong id="masked-email">t***@ejemplo.com</strong>. Para esta demostración puedes escribir cualquier código de 6 dígitos (por ejemplo, <code>123456</code>).</p>
+
+      <form id="form-3ds" novalidate>
+        <div id="resend-status" class="alert ok" role="status" aria-live="polite" hidden></div>
+
+        <label for="code-3ds">Código de verificación (6 dígitos) *</label>
+        <input id="code-3ds" name="code3ds" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required placeholder="123456" aria-describedby="err-code-3ds">
+        <div id="err-code-3ds" class="field-err" role="alert" aria-live="polite"></div>
+
+        <div style="margin-top:10px">
+          <button type="button" class="btn btn-o btn-s" id="btn-resend">Reenviar código</button>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-o" id="btn-p4-back">Atrás</button>
+          <button type="submit" class="btn btn-p" id="btn-p4-next">Confirmar pago simulado</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- PASO 5: PROCESANDO Y RESULTADO -->
+    <section id="paso-5" data-panel="5" aria-labelledby="h-paso-5" hidden style="padding:0;border:0">
+      <!-- Estado procesando -->
+      <div id="view-proc" class="proc">
+        <div class="spin" aria-hidden="true"></div>
+        <h1 id="h-paso-5" tabindex="-1">Procesando pago simulado…</h1>
+        <p id="proc-msg" class="mut" role="status" aria-live="polite">Conectando con la pasarela de demostración…</p>
+      </div>
+
+      <!-- Estado aprobado -->
+      <div id="view-ok" class="res ok" hidden>
+        <div class="no-print">
+          <div class="big" aria-hidden="true">✓</div>
+          <h1 id="h-res-ok" tabindex="-1">Pago simulado aprobado</h1>
+          <p class="mut">Tu comprobante de demostración está listo. Puedes imprimirlo o entrar directo a la demo del sistema.</p>
+        </div>
+
+        <div class="comprobante" id="comprobante" aria-label="Comprobante de pago simulado">
+          <div style="text-align:center">
+            <strong>NEXUS POS · NEXUS GUARD</strong><br>
+            COMPROBANTE DE PAGO (SIMULADO)
+          </div>
+          <hr>
+          <div class="f"><span>Referencia:</span><strong id="rec-ref">NX-00000000-000000</strong></div>
+          <div class="f"><span>Fecha:</span><span id="rec-fecha">-</span></div>
+          <div class="f"><span>Negocio:</span><span id="rec-negocio">-</span></div>
+          <div class="f"><span>Correo:</span><span id="rec-correo">-</span></div>
+          <hr>
+          <div class="f"><span>Plan:</span><span id="rec-plan">-</span></div>
+          <div class="f"><span>Subtotal:</span><span id="rec-sub">-</span></div>
+          <div class="f"><span>IVA 13% incl.:</span><span id="rec-iva">-</span></div>
+          <div class="f"><strong>Total simulado:</strong><strong id="rec-total">-</strong></div>
+          <hr>
+          <div class="f"><span>Tarjeta:</span><span id="rec-card">•••• 4242</span></div>
+          <div class="f"><span>Autorización:</span><span id="rec-auth">SIM-000000</span></div>
+          <div class="nc">No se realizó ningún cobro</div>
+          <div style="text-align:center;font-size:.75rem;margin-top:6px">Documento demostrativo del PMV · Sin validez fiscal</div>
+        </div>
+
+        <div class="actions no-print">
+          <button type="button" class="btn btn-o" id="btn-print">Imprimir comprobante</button>
+          <a class="btn btn-p" id="btn-ir-demo" href="../demo/?src=pago" data-nx>Entrar al sistema (demo)</a>
+        </div>
+        <div class="no-print" style="margin-top:12px">
+          <a class="btn btn-o btn-b" id="btn-volver-ok" href="index.html" data-nx>Volver a la página</a>
+        </div>
+      </div>
+
+      <!-- Estado rechazado -->
+      <div id="view-bad" class="res bad" hidden>
+        <div class="big" aria-hidden="true">✕</div>
+        <h1 id="h-res-bad" tabindex="-1">Pago rechazado (simulado)</h1>
+        <p id="bad-reason" class="alert err" role="alert" style="margin-top:12px">Tu banco rechazó la tarjeta: fondos insuficientes (simulado)</p>
+        <p class="mut">Tus datos del plan y del negocio se conservan en pantalla para que pruebes con otra tarjeta de prueba.</p>
+        <div class="actions">
+          <button type="button" class="btn btn-p" id="btn-retry-card">Probar con otra tarjeta</button>
+          <a class="btn btn-o" href="index.html" data-nx>Volver a la página</a>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="pie">
+  <div class="wrap">
+    <div class="logo" style="justify-content:center"><svg aria-hidden="true" style="color:var(--ac)"><use href="#i-logo"/></svg><span>NEXUS <b>POS</b></span></div>
+    <div>NEXUS GUARD · San Miguel, El Salvador</div>
+    <div style="font-size:.82rem"><a href="index.html" data-nx>Página principal</a> · <a href="../demo/?src=landing" data-nx>Probar demo</a> · <a href="embudo.html" data-nx>Panel del embudo</a></div>
+    <div style="font-size:.8rem">Pasarela de demostración, no ingreses una tarjeta real. No se envían ni guardan datos personales ni de tarjeta.</div>
+  </div>
+</footer>
+
+<script src="nx.js"></script>
+<script src="pago.js"></script>
+</body>
+</html>
