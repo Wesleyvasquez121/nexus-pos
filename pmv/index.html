@@ -3,81 +3,241 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NEXUS POS · Contrata tu punto de venta con DTE</title>
-<style>
-:root{--bg:#0b1219;--card:#152130;--line:#243449;--tx:#eaf1f8;--mut:#93a7bc;--ac:#22c3a6}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--tx);line-height:1.5}
-.ban{background:#3a2f0b;color:#ffd27a;font-size:13px;padding:7px 14px;text-align:center}
-.w{max-width:1000px;margin:auto;padding:0 18px}
-header{display:flex;justify-content:space-between;align-items:center;padding:14px 0}
-.logo{font-weight:800;font-size:20px}.logo b{color:var(--ac)}
-.btn{display:inline-block;background:var(--ac);color:#06241f;font-weight:700;border:0;border-radius:10px;padding:13px 22px;font-size:16px;cursor:pointer;text-decoration:none}
-.btn.o{background:transparent;color:var(--tx);border:1px solid var(--line)}
-.hero{padding:50px 0 30px}.hero h1{font-size:clamp(30px,5vw,48px);margin:0 0 14px;line-height:1.1}.hero h1 span{color:var(--ac)}
-.hero p{color:var(--mut);font-size:18px;max-width:620px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:22px 0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
-.card h3{margin:0 0 6px}.card p{margin:0;color:var(--mut);font-size:15px}
-h2{font-size:28px;margin:44px 0 6px}
-.price{font-size:44px;font-weight:800;color:var(--ac)}.price small{font-size:16px;color:var(--mut)}
-ul{padding-left:18px;color:var(--mut)}
-.pay{display:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;max-width:460px;margin:20px auto 60px}
-.pay.on{display:block}
-label{display:block;font-size:12px;color:var(--mut);margin:12px 0 4px}
-input{width:100%;background:#0b1520;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:11px;font-size:15px}
-.r{display:flex;gap:10px}.warn{background:#2b2208;color:#ffd27a;border-radius:8px;padding:9px 12px;font-size:13px;margin-bottom:6px}
-.ok{text-align:center}.ok .c{font-size:52px}
-footer{border-top:1px solid var(--line);padding:22px 0;color:var(--mut);font-size:13px;text-align:center}
-</style>
+<title>NEXUS POS · Punto de venta con facturación electrónica DTE</title>
+<meta name="description" content="Nexus POS: punto de venta con facturación electrónica DTE para comercios de San Miguel y el oriente de El Salvador. Vende aunque se caiga el internet y ten el IVA listo. PMV con pasarela de pago simulada.">
+<meta name="theme-color" content="#0b1219">
+<meta property="og:title" content="NEXUS POS · Punto de venta con DTE">
+<meta property="og:description" content="Factura electrónica, caja e IVA en un solo sistema. Pruébalo en la demo.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none'%3E%3Crect width='100' height='100' rx='22' fill='%230b1219'/%3E%3Cpath d='M50 18 L76 28 L76 56 L50 82 L24 56 L24 28 Z M24 28 L50 50 L76 56 M50 18 L50 82' stroke='%2322c3a6' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="pmv.css">
 </head>
 <body>
-<div class="ban">PMV de NEXUS GUARD · La pasarela de pago es una simulación: no cobra ni guarda datos</div>
-<div class="w">
-<header><div class="logo">NEXUS <b>POS</b></div><a class="btn o" href="#pago" onclick="abrir()">Contratar</a></header>
-<section class="hero">
-<h1>Factura electrónica y caja en <span>un solo sistema</span></h1>
-<p>Nexus POS es el punto de venta con DTE para comercios de San Miguel y el oriente de El Salvador. Emite Factura y Crédito Fiscal, sigue vendiendo aunque se caiga el internet y te deja el IVA listo.</p>
-<p style="margin-top:20px"><a class="btn" href="#pago" onclick="abrir()">Contratar por $29/mes</a> &nbsp; <a class="btn o" href="../demo/">Probar la demo</a></p>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+
+<!-- Íconos propios (SVG, sin librerías) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-logo" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M50 14 L76 26 L76 58 L50 86 L24 58 L24 26 Z"/><path d="M24 26 L50 50 L76 58"/><path d="M50 14 L50 86"/></symbol>
+    <symbol id="i-recibo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 20h.01M3 3l18 18"/></symbol>
+    <symbol id="i-caja" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="11" rx="2"/><path d="M7 9V5h10v4M7 14h4M15 14h2"/></symbol>
+    <symbol id="i-libro" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h12a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M8 8h7M8 12h7"/></symbol>
+    <symbol id="i-caja2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8L12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+    <symbol id="i-touch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5a2 2 0 0 1 4 0v6m0-1a2 2 0 0 1 4 0v3a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-3l-2-4a2 2 0 0 1 3-2l2 2"/></symbol>
+    <symbol id="i-whats" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8.5 8.5 0 0 1-12.4 7.5L3 21l1.6-5.4A8.5 8.5 0 1 1 21 12z"/><path d="M9 9.5c.4 2.2 2.3 4.1 5 5l1.2-1.3-1.8-.9-.9.7c-.9-.4-1.8-1.3-2.2-2.2l.7-.9-.9-1.8z"/></symbol>
+    <symbol id="i-escudo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+  </defs>
+</svg>
+
+<div class="ban" role="note">PMV de NEXUS GUARD · La pasarela de pago es una <b>simulación</b>: no cobra ni guarda datos reales</div>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#inicio" aria-label="NEXUS POS, inicio"><svg aria-hidden="true" style="color:var(--ac)"><use href="#i-logo"/></svg><span>NEXUS <b>POS</b></span></a>
+    <nav aria-label="Secciones">
+      <a href="#problema">Problema</a><a href="#como">Cómo funciona</a><a href="#funciones">Funciones</a><a href="#plan">Plan</a><a href="#faq">Preguntas</a>
+    </nav>
+    <a class="btn btn-p btn-s" href="pago.html" data-nx data-contratar>Contratar</a>
+  </div>
+</header>
+
+<main id="contenido">
+
+<!-- 2. HERO -->
+<section class="hero" id="inicio" style="border-top:0">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow">Punto de venta + facturación electrónica DTE</p>
+      <h1>Factura, cobra y cuadra tu caja <span>sin dolores de cabeza</span></h1>
+      <p class="sub">Nexus POS es el punto de venta con DTE para comercios de San Miguel y el oriente de El Salvador. Emite Factura y Crédito Fiscal, sigue vendiendo aunque se caiga el internet y te deja el IVA listo para imprimir.</p>
+      <div class="hero-cta">
+        <a class="btn btn-p" href="pago.html" data-nx data-contratar>Contratar por $29/mes</a>
+        <a class="btn btn-o" href="../demo/?src=landing" data-nx>Probar la demo</a>
+      </div>
+      <ul class="trust">
+        <li>Preparado para la Normativa 2.0</li><li>Funciona sin internet</li><li>Soporte por WhatsApp</li>
+      </ul>
+    </div>
+
+    <!-- mockup de caja hecho en HTML/CSS -->
+    <figure style="margin:0">
+      <div class="mock" role="img" aria-label="Ilustración de la pantalla de caja de Nexus POS con productos, un carrito con total y un documento procesado">
+        <div class="mock-bar"><i></i><i></i><i></i><span>Caja · Ilustración</span></div>
+        <div class="mock-body">
+          <div class="mock-prods">
+            <div class="mock-prod sel">Cono doble<b>$1.75</b></div>
+            <div class="mock-prod">Sundae<b>$2.25</b></div>
+            <div class="mock-prod sel">Malteada<b>$2.75</b></div>
+            <div class="mock-prod">Paleta de crema<b>$0.80</b></div>
+            <div class="mock-prod">Agua 600 ml<b>$0.60</b></div>
+            <div class="mock-prod">Gaseosa<b>$0.90</b></div>
+          </div>
+          <div class="mock-cart">
+            <div class="l"><span>1 × Cono doble</span><span>$1.75</span></div>
+            <div class="l"><span>1 × Malteada</span><span>$2.75</span></div>
+            <div class="l"><span>IVA 13% incl.</span><span>$0.52</span></div>
+            <div class="t"><span>Total</span><span>$4.50</span></div>
+            <div class="mock-pay">Cobrar y emitir DTE</div>
+          </div>
+        </div>
+        <div class="mock-badge"><svg width="20" height="20" aria-hidden="true"><use href="#i-escudo"/></svg><span><b>DTE procesado</b> · Factura 01 · enviada al correo del cliente</span></div>
+      </div>
+      <figcaption class="mock-cap">Ilustración de ejemplo. Pruébalo de verdad en la demo.</figcaption>
+    </figure>
+  </div>
 </section>
-<h2>Lo que resuelve</h2>
-<div class="grid">
-<div class="card"><h3>Facturación DTE</h3><p>Factura, Crédito Fiscal, notas de crédito y débito, con envío al correo de tu cliente.</p></div>
-<div class="card"><h3>Modo contingencia</h3><p>Si Hacienda o el internet fallan, vendes igual y el sistema transmite después.</p></div>
-<div class="card"><h3>Caja e inventario</h3><p>Cierre de caja, tickets térmicos e inventario sencillo para tu mostrador.</p></div>
-<div class="card"><h3>Libros de IVA</h3><p>Reportes listos para imprimir, sin armarlos a mano cada mes.</p></div>
-</div>
-<h2>Un solo plan, sin letra pequeña</h2>
-<div class="card" style="max-width:420px"><h3>Plan Negocio</h3><div class="price">$29<small> /mes</small></div>
-<ul><li>1 punto de venta con DTE</li><li>Soporte por WhatsApp</li><li>Capacitación inicial</li><li>30 días de garantía</li></ul>
-<a class="btn" href="#pago" onclick="abrir()" style="width:100%;text-align:center">Contratar ahora</a></div>
-<h2 id="pago">Contratar</h2>
-<div class="pay" id="pay">
-<div id="f">
-<div class="warn">Pasarela de demostración. No ingreses una tarjeta real: usa 4242 4242 4242 4242.</div>
-<label>Nombre del negocio</label><input id="nom" placeholder="Ej. Heladería La Esquina">
-<label>Correo</label><input id="mail" type="email" placeholder="tucorreo@ejemplo.com">
-<label>Número de tarjeta</label><input id="num" inputmode="numeric" placeholder="4242 4242 4242 4242" maxlength="19">
-<div class="r"><div style="flex:1"><label>Vence</label><input id="ven" placeholder="MM/AA" maxlength="5"></div><div style="flex:1"><label>CVC</label><input id="cvc" placeholder="123" maxlength="4"></div></div>
-<p id="err" style="color:#ff9b9b;font-size:13px;min-height:18px"></p>
-<button class="btn" style="width:100%" onclick="pagar()">Pagar $29.00 (simulación)</button>
-</div>
-<div id="ok" class="ok" style="display:none"><div class="c">✅</div><h3>Pago simulado aprobado</h3><p style="color:var(--mut)" id="msg"></p><p><a class="btn" href="../demo/">Entrar al sistema (demo)</a></p><p style="font-size:12px;color:var(--mut)">No se realizó ningún cobro.</p></div>
-</div>
-</div>
-<footer>NEXUS GUARD · San Miguel, El Salvador · WhatsApp +503 7454-4579</footer>
+
+<!-- 3. PROBLEMA -->
+<section id="problema">
+  <div class="wrap">
+    <div class="head"><p class="eyebrow">El problema</p><h2>Vender hoy no es solo cobrar</h2><p>Con la facturación electrónica, un mostrador sin el sistema correcto se llena de trabajo y de riesgos.</p></div>
+    <div class="grid g3">
+      <article class="card"><div class="ico"><svg aria-hidden="true"><use href="#i-recibo"/></svg></div><h3>Facturar DTE a mano</h3><p>Llenar cada documento, firmar, transmitir y guardar los JSON toma tiempo y se presta a errores que luego Hacienda rechaza.</p></article>
+      <article class="card"><div class="ico"><svg aria-hidden="true"><use href="#i-wifi"/></svg></div><h3>Caídas de internet</h3><p>Si la conexión o el servicio fallan, la fila se detiene. Perder ventas por una caída es plata que no vuelve.</p></article>
+      <article class="card"><div class="ico"><svg aria-hidden="true"><use href="#i-libro"/></svg></div><h3>Libros de IVA al cierre del mes</h3><p>Armar el libro de ventas y compras con hojas sueltas consume días, justo cuando más lo necesitas.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- 4. CÓMO FUNCIONA -->
+<section id="como">
+  <div class="wrap">
+    <div class="head"><p class="eyebrow">Cómo funciona</p><h2>Empiezas a vender en 3 pasos</h2></div>
+    <ol class="steps">
+      <li><h3>Contratas y te instalamos</h3><p>Eliges el plan, instalamos Nexus POS en tu caja y configuramos tu negocio.</p></li>
+      <li><h3>Cargas tus productos</h3><p>Pones precios e inventario y capacitas a tu equipo. La pantalla táctil se aprende en minutos.</p></li>
+      <li><h3>Vendes y cuadras</h3><p>Cada venta emite su documento, sigue funcionando sin internet y deja el IVA listo.</p></li>
+    </ol>
+  </div>
+</section>
+
+<!-- 5. CARACTERÍSTICAS -->
+<section id="funciones">
+  <div class="wrap">
+    <div class="head"><p class="eyebrow">Lo que incluye</p><h2>Todo lo que tu caja necesita</h2></div>
+    <div class="grid g4 g2">
+      <article class="card"><div class="ico"><svg aria-hidden="true"><use href="#i-recibo"/></svg></div><h3>Facturación DTE</h3><p>Factura, Crédito Fiscal, notas de crédito y débito, sujeto excluido.</p></article>
+      <article class="card"><div class="ico"><svg aria-hidden="true"><use href="#i-wifi"/></svg></div><h3>Modo contingencia</h3><p>Vende sin internet; el sistema transmite cuando regresa la conexión.</p></article>
+      <article class="card"><div class="ico"><svg aria-hidden="true"><use href="#i-mail"/></svg></div><h3>Factura por correo</h3><p>Tu cliente recibe su PDF sin que reenvíes nada.</p></article>
+      <article class="card"><div class="ico"><svg aria-hidden="true"><use href="#i-caja2"/></svg></div><h3>Inventario sencillo</h3><p>Ingresos, conteo y descuento automático con cada venta.</p></article>
+      <article class="card"><div class="ico"><svg aria-hidden="true"><use href="#i-print"/></svg></div><h3>Tickets al instante</h3><p>Impresora térmica con cola: no se pierde ningún ticket.</p></article>
+      <article class="card"><div class="ico"><svg aria-hidden="true"><use href="#i-caja"/></svg></div><h3>Cierre de caja</h3><p>Cuánto vendiste en efectivo y tarjeta, listo en un clic.</p></article>
+      <article class="card"><div class="ico"><svg aria-hidden="true"><use href="#i-libro"/></svg></div><h3>Libros de IVA</h3><p>Libros de ventas listos para imprimir en tus folios.</p></article>
+      <article class="card"><div class="ico"><svg aria-hidden="true"><use href="#i-touch"/></svg></div><h3>Pantalla táctil</h3><p>Botones grandes y teclado numérico: tu equipo aprende rápido.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- 6. ANTES Y DESPUÉS -->
+<section id="antes-despues">
+  <div class="wrap">
+    <div class="head"><p class="eyebrow">Antes y después</p><h2>Del desorden al control</h2></div>
+    <div class="cmp">
+      <div class="col antes"><h3>Antes</h3><ul>
+        <li>Documentos llenados a mano o en varias herramientas</li>
+        <li>Se cae el internet y se detienen las ventas</li>
+        <li>Cierre de caja con hojas y calculadora</li>
+        <li>Libros de IVA armados a última hora</li></ul></div>
+      <div class="col desp"><h3>Con Nexus POS</h3><ul>
+        <li>Cada venta emite su DTE desde la misma pantalla</li>
+        <li>Sigues vendiendo y se transmite después</li>
+        <li>Cierre de caja en un clic</li>
+        <li>Libro de ventas listo para imprimir</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. PLAN -->
+<section id="plan">
+  <div class="wrap">
+    <div class="head" style="margin-inline:auto;text-align:center"><p class="eyebrow">Precio</p><h2>Un solo plan, sin letra pequeña</h2></div>
+    <div class="plan">
+      <span class="tag">Plan Negocio</span>
+      <div class="price">$29<small> /mes</small></div>
+      <p class="mut" style="margin:0">También disponible anual con descuento ilustrativo.</p>
+      <ul>
+        <li>1 punto de venta con facturación DTE</li>
+        <li>Funciona con y sin internet</li>
+        <li>Inventario, cierre de caja y libros de IVA</li>
+        <li>Soporte por WhatsApp</li>
+        <li>Capacitación inicial incluida</li>
+        <li>30 días de garantía</li>
+      </ul>
+      <a class="btn btn-p btn-b" href="pago.html" data-nx data-contratar>Contratar ahora</a>
+      <p class="mut" style="font-size:.8rem;margin:12px 0 0">Precio ilustrativo del PMV.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8. TESTIMONIOS (ilustrativos) -->
+<section id="testimonios">
+  <div class="wrap">
+    <div class="head"><p class="eyebrow">Opiniones</p><h2>Lo que diría un negocio como el tuyo</h2>
+      <span class="ilus" role="note"><b>Testimonios ilustrativos:</b> son ejemplos redactados para esta demostración, no provienen de clientes reales.</span></div>
+    <div class="grid g3">
+      <blockquote class="card quote"><p>“Antes cerraba la caja con una calculadora. Ahora veo el total del día en un clic.”</p><footer>Dueña de heladería · <i>ilustrativo</i></footer></blockquote>
+      <blockquote class="card quote"><p>“Cuando se cae el internet seguimos cobrando y todo se envía después.”</p><footer>Encargado de ferretería · <i>ilustrativo</i></footer></blockquote>
+      <blockquote class="card quote"><p>“El libro de IVA ya sale armado. Le ahorro días a mi contador.”</p><footer>Dueño de minisúper · <i>ilustrativo</i></footer></blockquote>
+    </div>
+  </div>
+</section>
+
+<!-- 9. FAQ -->
+<section id="faq">
+  <div class="wrap">
+    <div class="head"><p class="eyebrow">Preguntas frecuentes</p><h2>Lo que nos preguntan</h2></div>
+    <div class="faq">
+      <details><summary>¿Necesito internet para vender?</summary><p>No para cobrar. Si la conexión o el servicio fallan, Nexus POS guarda el documento en contingencia y lo transmite cuando regresa la conexión.</p></details>
+      <details><summary>¿Qué documentos emite?</summary><p>Factura, Crédito Fiscal, notas de crédito y débito y factura de sujeto excluido, además de la invalidación de documentos.</p></details>
+      <details><summary>¿Está preparado para la Normativa 2.0?</summary><p>Sí, Nexus POS usa las versiones vigentes de los documentos de la facturación electrónica (Normativa 2.0).</p></details>
+      <details><summary>¿Necesito una impresora especial?</summary><p>Imprime en impresora térmica de tickets. Si prefieres, también puedes enviar el PDF al correo de tu cliente.</p></details>
+      <details><summary>¿Esta página cobra de verdad?</summary><p>No. Esta página es un PMV (producto mínimo viable) y su pasarela de pago es una simulación: no se conecta a ningún banco ni guarda tarjetas. Usa la tarjeta de prueba 4242 4242 4242 4242.</p></details>
+      <details><summary>¿Quién me instala y me capacita?</summary><p>Nosotros: instalamos Nexus POS en tu caja, configuramos tu negocio y capacitamos a tu equipo. El soporte es por WhatsApp.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- 10. GARANTÍA + CTA FINAL -->
+<section id="garantia">
+  <div class="wrap">
+    <div class="garantia">
+      <svg aria-hidden="true"><use href="#i-escudo"/></svg>
+      <div><h2 style="font-size:1.5rem;margin-bottom:6px">Garantía de 30 días</h2><p class="mut" style="margin:0">Pruébalo en tu negocio durante 30 días. Si no es lo que esperabas, te devolvemos tu pago. (Garantía ilustrativa del PMV.)</p></div>
+    </div>
+    <div class="cta-final" style="margin-top:34px">
+      <h2>¿Listo para dejar el papeleo?</h2>
+      <p class="mut">Contrata en un minuto o mira cómo funciona en la demo.</p>
+      <div class="hero-cta" style="justify-content:center">
+        <a class="btn btn-p" href="pago.html" data-nx data-contratar>Contratar por $29/mes</a>
+        <a class="btn btn-o" href="../demo/?src=landing" data-nx>Probar la demo</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- 11. PIE -->
+<footer class="pie">
+  <div class="wrap">
+    <div class="logo" style="justify-content:center"><svg aria-hidden="true" style="color:var(--ac)"><use href="#i-logo"/></svg><span>NEXUS <b>POS</b></span></div>
+    <div>NEXUS GUARD · San Miguel, El Salvador</div>
+    <div><a href="https://wa.me/50374544579">WhatsApp +503 7454-4579</a> · <a href="https://www.instagram.com/nexusguardsv/" rel="noopener">Instagram @nexusguardsv</a></div>
+    <div style="font-size:.8rem">PMV con fines demostrativos. Testimonios, garantía y descuento anual son ilustrativos. La pasarela de pago es simulada.</div>
+  </div>
+</footer>
+
+<script src="nx.js"></script>
 <script>
-const $=i=>document.getElementById(i);
-function abrir(){$("pay").classList.add("on")}
-$("num").oninput=e=>e.target.value=e.target.value.replace(/\D/g,"").slice(0,16).replace(/(.{4})/g,"$1 ").trim();
-$("ven").oninput=e=>{let v=e.target.value.replace(/\D/g,"").slice(0,4);e.target.value=v.length>2?v.slice(0,2)+"/"+v.slice(2):v};
-function pagar(){
-  let n=$("num").value.replace(/\s/g,"");
-  if(!$("nom").value.trim()||!/^\S+@\S+\.\S+$/.test($("mail").value))return $("err").textContent="Completa el nombre y un correo válido.";
-  if(n!=="4242424242424242")return $("err").textContent="Esta pasarela es de prueba: usa la tarjeta 4242 4242 4242 4242.";
-  if(!/^\d{2}\/\d{2}$/.test($("ven").value)||!/^\d{3,4}$/.test($("cvc").value))return $("err").textContent="Revisa la fecha de vencimiento y el CVC.";
-  $("f").style.display="none";$("ok").style.display="block";$("msg").textContent="Gracias, "+$("nom").value.trim()+". Referencia simulada NX-"+Math.random().toString(36).slice(2,8).toUpperCase()+".";
-}
-if(location.hash=="#pago")abrir();
+(function () {
+  NX.decorar();
+  NX.registrarUnaVez('visita', 'nx_v'); // una visita por sesión de navegador
+  document.querySelectorAll('a[data-contratar]').forEach(function (a) {
+    a.addEventListener('click', function () { NX.registrar('clic_contratar'); });
+  });
+})();
 </script>
 </body>
 </html>
