@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panel del embudo · NEXUS POS</title>
+<meta name="description" content="Panel local de métricas del embudo de ventas del PMV de NEXUS POS: visitas, clics en contratar, pagos simulados, entradas a la demo y desglose por UTM.">
+<meta name="theme-color" content="#0b1219">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none'%3E%3Crect width='100' height='100' rx='22' fill='%230b1219'/%3E%3Cpath d='M50 18 L76 28 L76 56 L50 82 L24 56 L24 28 Z M24 28 L50 50 L76 56 M50 18 L50 82' stroke='%2322c3a6' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="pmv.css">
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-logo" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M50 14 L76 26 L76 58 L50 86 L24 58 L24 26 Z"/><path d="M24 26 L50 50 L76 58"/><path d="M50 14 L50 86"/></symbol>
+  </defs>
+</svg>
+
+<div class="ban" role="note">Panel local del PMV · Los eventos se guardan únicamente en este navegador (sin servidor ni datos personales)</div>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="index.html" data-nx aria-label="NEXUS POS, volver a la página principal"><svg aria-hidden="true" style="color:var(--ac)"><use href="#i-logo"/></svg><span>NEXUS <b>POS</b></span></a>
+    <nav aria-label="Navegación del PMV">
+      <a href="index.html" data-nx>Página de ventas</a>
+      <a href="pago.html" data-nx>Pasarela simulada</a>
+      <a href="../demo/?src=landing" data-nx>Demo POS</a>
+    </nav>
+    <a class="btn btn-o btn-s" href="index.html" data-nx>← Volver a la página</a>
+  </div>
+</header>
+
+<main id="contenido" class="wrap" style="padding-top:26px;padding-bottom:48px">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:14px">
+    <div>
+      <p class="eyebrow">Métricas del PMV</p>
+      <h1 style="font-size:clamp(1.65rem,5vw,2.4rem);margin-bottom:.25em">Panel del embudo de ventas</h1>
+      <p class="mut" style="margin:0">Seguimiento en tiempo real de los eventos registrados en este navegador.</p>
+    </div>
+    <p class="mut" style="margin:0;font-size:.82rem" id="last-sync" aria-live="polite">Actualizado ahora</p>
+  </div>
+
+  <div id="badge-ejemplo" class="alert warn" role="status" hidden>
+    <strong>Incluye datos de ejemplo.</strong> Se cargaron eventos ficticios para demostración. Puedes borrarlos con "Reiniciar datos".
+  </div>
+
+  <div id="live-msg" class="alert ok" role="status" aria-live="polite" hidden></div>
+
+  <div class="toolbar" role="toolbar" aria-label="Acciones del panel del embudo">
+    <button type="button" class="btn btn-p btn-s" id="btn-ejemplo">Agregar datos de ejemplo (para la presentación)</button>
+    <button type="button" class="btn btn-o btn-s" id="btn-csv">Exportar CSV</button>
+    <button type="button" class="btn btn-o btn-s" id="btn-reset">Reiniciar datos</button>
+  </div>
+
+  <!-- Estado vacío amable -->
+  <div id="empty-state" class="card" style="margin-bottom:20px" hidden>
+    <h2 style="font-size:1.25rem;margin-bottom:8px">Todavía no hay eventos registrados en este navegador</h2>
+    <p class="mut" style="margin-bottom:14px">Abre la página de ventas, recorre la pasarela simulada o pulsa <strong>"Agregar datos de ejemplo (para la presentación)"</strong> para ver el embudo con cifras demostrativas.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:10px">
+      <a class="btn btn-p btn-s" href="index.html" data-nx>Ir a la página de ventas</a>
+      <a class="btn btn-o btn-s" href="../demo/?src=landing" data-nx>Abrir demo</a>
+    </div>
+  </div>
+
+  <!-- KPIs principales -->
+  <section aria-labelledby="h-kpis" style="padding:10px 0 22px;border-top:0">
+    <h2 id="h-kpis" class="sr-only">Indicadores principales</h2>
+    <div class="kpis">
+      <div class="kpi">
+        <div class="l">Visitas a la página</div>
+        <div class="v" id="kpi-visitas">0</div>
+      </div>
+      <div class="kpi">
+        <div class="l">Pagos aprobados (sim.)</div>
+        <div class="v" id="kpi-aprobados">0</div>
+      </div>
+      <div class="kpi">
+        <div class="l">Conversión total (visita → aprobado)</div>
+        <div class="v" id="kpi-conv">0.0%</div>
+      </div>
+      <div class="kpi">
+        <div class="l">Entradas a la demo (desde pago)</div>
+        <div class="v" id="kpi-demo-pago">0</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 etapas del embudo -->
+  <section aria-labelledby="h-etapas" style="padding:26px 0">
+    <div class="head" style="margin-bottom:16px">
+      <h2 id="h-etapas" style="font-size:1.35rem">Etapas del embudo</h2>
+      <p style="margin:0">Porcentaje respecto a la etapa anterior y respecto al total de visitas.</p>
+    </div>
+    <ol class="funnel" id="funnel-list"></ol>
+
+    <!-- Métrica secundaria: entradas a la demo desde la landing -->
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+      <div>
+        <h3 style="margin-bottom:4px">Entradas a la demo desde la landing</h3>
+        <p style="margin:0;font-size:.9rem">Métrica secundaria: personas que abrieron la demo directo con <code>?src=landing</code> sin pasar por la pasarela simulada.</p>
+      </div>
+      <div style="font-size:1.9rem;font-weight:800;color:var(--ac)" id="sec-demo-landing">0</div>
+    </div>
+  </section>
+
+  <!-- Tabla por UTM -->
+  <section aria-labelledby="h-utm" style="padding:26px 0">
+    <div class="head" style="margin-bottom:16px">
+      <h2 id="h-utm" style="font-size:1.35rem">Desglose por origen (UTM)</h2>
+      <p style="margin:0">Agrupado por fuente, medio y campaña. Las visitas sin parámetros aparecen como <code>(directo)</code>.</p>
+    </div>
+    <div class="scroll" tabindex="0" aria-label="Tabla de eventos por parámetros UTM">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th scope="col">Origen (fuente / medio / campaña)</th>
+            <th scope="col">Visitas</th>
+            <th scope="col">Clic Contratar</th>
+            <th scope="col">Pago iniciado</th>
+            <th scope="col">Pago aprobado</th>
+            <th scope="col">Entrada demo</th>
+            <th scope="col">Conv. visita→aprob.</th>
+          </tr>
+        </thead>
+        <tbody id="utm-body"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer class="pie">
+  <div class="wrap">
+    <div class="logo" style="justify-content:center"><svg aria-hidden="true" style="color:var(--ac)"><use href="#i-logo"/></svg><span>NEXUS <b>POS</b></span></div>
+    <div>NEXUS GUARD · San Miguel, El Salvador</div>
+    <div style="font-size:.85rem"><a href="index.html" data-nx>Página de ventas</a> · <a href="pago.html" data-nx>Pasarela simulada</a> · <a href="../demo/?src=landing" data-nx>Demo POS</a></div>
+    <div style="font-size:.8rem">Medición local en navegador para demostración del PMV. No almacena datos personales ni de tarjetas.</div>
+  </div>
+</footer>
+
+<script src="nx.js"></script>
+<script src="embudo.js"></script>
+</body>
+</html>
