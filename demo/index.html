@@ -4,132 +4,1007 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NEXUS POS · Demo del PMV</title>
+<meta name="description" content="Demo interactiva del punto de venta NEXUS POS con facturación electrónica DTE simulada, descuentos por línea, notas de crédito, modo contingencia y exportación a CSV.">
+<meta name="theme-color" content="#0b1219">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none'%3E%3Crect width='100' height='100' rx='22' fill='%230b1219'/%3E%3Cpath d='M50 18 L76 28 L76 56 L50 82 L24 56 L24 28 Z M24 28 L50 50 L76 56 M50 18 L50 82' stroke='%2322c3a6' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
-:root{--bg:#0f1720;--card:#17212d;--line:#243242;--tx:#e8eef5;--mut:#8fa3b8;--ac:#22c3a6;--ac2:#3b82f6;--warn:#f5a524;--bad:#ef4444}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--tx)}
-.ban{background:#3a2f0b;color:#ffd27a;font-size:13px;padding:7px 14px;text-align:center}
-header{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.logo{font-weight:800;letter-spacing:.5px;font-size:20px}.logo b{color:var(--ac)}
+:root{
+  --bg:#0b1219;--card:#152130;--line:#243449;--tx:#eaf1f8;--mut:#a3b5c8;
+  --ac:#22c3a6;--ac-d:#06241f;--warn:#ffd27a;--warn-bg:#3a2f0b;--bad:#ff9b9b;--bad-bg:#3a1414;--ok:#5eead4;--ok-bg:#0e3b33;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--tx);line-height:1.45;overflow-x:hidden}
+:focus-visible{outline:3px solid #fff;outline-offset:2px;border-radius:6px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ac);color:var(--ac-d);padding:10px 14px;border-radius:8px;font-weight:700;z-index:100;text-decoration:none}
+.skip:focus{left:8px}
+.ban{background:var(--warn-bg);color:var(--warn);font-size:13px;padding:7px 14px;text-align:center}
+header{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.logo{font-weight:800;letter-spacing:.5px;font-size:20px;display:inline-flex;align-items:center;gap:8px}
+.logo b{color:var(--ac)}
+.back-link{display:inline-flex;align-items:center;gap:6px;background:transparent;color:var(--tx);border:1px solid var(--line);padding:8px 12px;border-radius:8px;text-decoration:none;font-size:13.5px;font-weight:600}
+.back-link:hover{border-color:var(--ac)}
 nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
-nav button,.btn{background:var(--card);color:var(--tx);border:1px solid var(--line);padding:9px 14px;border-radius:8px;cursor:pointer;font-size:14px}
-nav button.on{background:var(--ac);color:#06241f;border-color:var(--ac);font-weight:700}
-.btn.p{background:var(--ac);color:#06241f;border:0;font-weight:700}.btn.d{border-color:var(--bad);color:#ffb4b4}
+nav button,.btn{background:var(--card);color:var(--tx);border:1px solid var(--line);padding:9px 14px;border-radius:8px;cursor:pointer;font:inherit;font-size:14px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+nav button:hover,.btn:hover{border-color:var(--ac)}
+nav button.on{background:var(--ac);color:var(--ac-d);border-color:var(--ac);font-weight:700}
+.btn.p{background:var(--ac);color:var(--ac-d);border-color:var(--ac);font-weight:700}
+.btn.p:hover{background:#2bd9ba}
+.btn.d{border-color:#ef4444;color:#ffb4b4}
+.btn.sm{padding:6px 10px;font-size:12.5px;min-height:32px}
+.btn[disabled]{opacity:.52;cursor:not-allowed;border-color:var(--line)}
+.btn[disabled]:hover{border-color:var(--line)}
 main{padding:16px;max-width:1200px;margin:auto}
-.pos{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}@media(max-width:820px){.pos{grid-template-columns:1fr}}
+.pos{display:grid;grid-template-columns:1.45fr 1fr;gap:16px}
+@media(max-width:860px){.pos{grid-template-columns:1fr}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.search-wrap{margin-bottom:12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
-.prod{background:#0f1a26;border:1px solid var(--line);border-radius:10px;padding:12px;cursor:pointer;text-align:left;color:var(--tx)}
-.prod:hover{border-color:var(--ac)}.prod .n{font-size:14px;font-weight:600}.prod .p{color:var(--ac);margin-top:6px;font-weight:700}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}
-.q button{width:26px;height:26px;border-radius:6px;border:1px solid var(--line);background:#0f1a26;color:var(--tx);cursor:pointer}
+.prod{background:#0f1a26;border:1px solid var(--line);border-radius:10px;padding:12px;cursor:pointer;text-align:left;color:var(--tx);font:inherit}
+.prod:hover{border-color:var(--ac)}
+.prod .n{font-size:14px;font-weight:600}
+.prod .p{color:var(--ac);margin-top:6px;font-weight:700}
+.empty-msg{color:var(--mut);padding:14px 4px;font-size:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px;flex-wrap:wrap}
+.cart-item{padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.cart-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.cart-sub{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;flex-wrap:wrap;font-size:12.5px;color:var(--mut)}
+.disc-ctl{display:inline-flex;align-items:center;gap:5px}
+.disc-ctl input{width:64px;padding:4px 6px;font-size:13px;min-height:30px;text-align:right}
+.q{display:inline-flex;align-items:center;gap:6px}
+.q button{width:30px;height:30px;border-radius:6px;border:1px solid var(--line);background:#0f1a26;color:var(--tx);cursor:pointer;font-weight:700}
+.q button:hover{border-color:var(--ac)}
 .tot{font-size:26px;font-weight:800;color:var(--ac)}
-input,select{background:#0f1a26;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:9px;width:100%;font-size:14px}
-label{font-size:12px;color:var(--mut);display:block;margin:8px 0 3px}
-table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mut);font-weight:600}
-.tag{padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700}.ok{background:#0e3b33;color:#5eead4}.cont{background:#47330a;color:#ffd27a}
-.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}.kp .card .v{font-size:26px;font-weight:800;margin-top:4px}.kp .card .l{color:var(--mut);font-size:12px}
-.modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:14px;z-index:9}.modal.on{display:flex}
-.box{background:#fff;color:#111;border-radius:10px;padding:18px;max-width:380px;width:100%;max-height:90vh;overflow:auto;font-family:"Courier New",monospace;font-size:12.5px}
-.box pre{white-space:pre-wrap;word-break:break-all;background:#f1f1f1;padding:8px;border-radius:6px;font-size:11px}
+input,select{background:#0b1520;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:9px;width:100%;font:inherit;font-size:14px;min-height:40px}
+label{font-size:12.5px;color:var(--mut);display:block;margin:8px 0 3px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{color:var(--mut);font-weight:600;white-space:nowrap}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;white-space:nowrap}
+.ok{background:var(--ok-bg);color:var(--ok)}
+.cont{background:#47330a;color:var(--warn)}
+.nc-tag{background:#233554;color:#93c5fd;margin-left:4px}
+.neg{color:var(--bad)}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:14px}
+.kp .card .v{font-size:24px;font-weight:800;margin-top:4px}
+.kp .card .l{color:var(--mut);font-size:12px}
 .sw{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
+.sw input[type="checkbox"]{width:18px;height:18px;min-height:0;accent-color:var(--ac)}
 .hide{display:none}
+.actions-cell{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.nc-disabled{font-size:11.5px;white-space:normal;text-align:left;line-height:1.25;max-width:210px}
+
+/* Modal de ticket y modal de Nota de Crédito */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:14px;z-index:50}
+.modal.on{display:flex}
+.box{background:#fff;color:#111;border-radius:10px;padding:18px;max-width:400px;width:100%;max-height:90vh;overflow:auto;font-family:"Courier New",monospace;font-size:12.5px}
+.box pre{white-space:pre-wrap;word-break:break-all;background:#f1f1f1;padding:8px;border-radius:6px;font-size:11px}
+.box hr{border:0;border-top:1px dashed #666;margin:8px 0}
+.box .btn{background:#f3f4f6;color:#111;border-color:#cbd5e1}
+.box .btn.p{background:var(--ac);color:var(--ac-d);border-color:var(--ac)}
+/* Vista previa papel térmico 80 mm */
+.box.thermal{width:80mm;max-width:100%;border-radius:2px;padding:12px 10px;font-size:11.5px;line-height:1.35;box-shadow:0 12px 40px rgba(0,0,0,.6);border-top:6px dotted #bbb;border-bottom:6px dotted #bbb}
+.box.thermal .thermal-hide{display:none}
+.thermal-banner{background:#111;color:#fff;text-align:center;font-size:11px;padding:4px;margin-bottom:8px;display:none}
+.box.thermal .thermal-banner{display:block}
+
+/* Modal oscuro para Nota de Crédito */
+.modal-dark{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:14px;padding:18px;max-width:560px;width:100%;max-height:90vh;overflow:auto}
+.modal-dark h3{margin:0 0 6px}
+.modal-dark .err-msg{background:var(--bad-bg);color:var(--bad);border-radius:8px;padding:8px 10px;font-size:13px;margin:10px 0}
+.nc-lines{margin:12px 0;border:1px solid var(--line);border-radius:10px;overflow:auto}
+.nc-lines input{width:74px;min-height:34px;padding:5px 8px;text-align:right}
+
+/* Toast accesible en lugar de alert() */
+.toast{position:fixed;right:16px;bottom:16px;z-index:80;max-width:min(380px,calc(100vw - 32px));background:#112334;color:var(--tx);border:1px solid var(--ac);border-radius:12px;padding:12px 14px;box-shadow:0 16px 36px rgba(0,0,0,.55);font-size:14px;display:none;align-items:center;gap:10px}
+.toast.on{display:flex}
+.toast.err{border-color:#ef4444;background:#2f1215;color:#ffd2d2}
+.toast.ok{border-color:var(--ac);background:#0d2c28;color:#d6fff6}
+
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Impresión: imprime SOLO el ticket en formato térmico (~72 mm) */
+@media print{
+  @page{size:80mm auto;margin:4mm}
+  body{background:#fff!important;color:#000!important}
+  .ban,header,main,.toast,#modal-nc,.skip,.no-print{display:none!important}
+  #modal{position:static!important;display:block!important;background:#fff!important;padding:0!important;inset:auto!important}
+  #ticket{width:72mm!important;max-width:72mm!important;margin:0 auto!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;max-height:none!important;overflow:visible!important;font-family:"Courier New",monospace!important;font-size:11px!important;color:#000!important}
+  #ticket details,#ticket .thermal-banner{display:none!important}
+}
 </style>
 </head>
 <body>
-<div class="ban">DEMO del PMV con datos de ejemplo · No se conecta a Hacienda ni guarda datos de clientes reales · Los DTE de esta demo son simulados</div>
+<a class="skip" href="#main-content">Saltar al contenido</a>
+<div class="ban" role="note">DEMO del PMV con datos de ejemplo · No se conecta a Hacienda ni guarda datos de clientes reales · Los DTE de esta demo son simulados</div>
+
 <header>
+  <a class="back-link" href="../pmv/" data-nx>← Volver a la página</a>
   <div class="logo">NEXUS <b>POS</b></div>
-  <div class="sw"><label style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="cont" style="width:auto"> Simular caída de Hacienda (contingencia)</label></div>
-  <nav>
-    <button data-t="caja" class="on">Caja</button><button data-t="ventas">Ventas / DTE</button><button data-t="resumen">Resumen</button>
+  <div class="sw">
+    <label for="cont" style="margin:0;display:flex;gap:6px;align-items:center;cursor:pointer">
+      <input type="checkbox" id="cont"> Simular caída de Hacienda (contingencia)
+    </label>
+  </div>
+  <nav aria-label="Vistas del sistema">
+    <button type="button" data-t="caja" class="on" aria-pressed="true">Caja</button>
+    <button type="button" data-t="ventas" aria-pressed="false">Ventas / DTE</button>
+    <button type="button" data-t="resumen" aria-pressed="false">Resumen</button>
   </nav>
 </header>
-<main>
-<section id="t-caja" class="pos">
-  <div class="card"><h3 style="margin-top:0">Productos</h3><div class="grid" id="prods"></div></div>
-  <div class="card">
-    <h3 style="margin-top:0">Venta actual</h3>
-    <div id="cart"></div>
-    <div class="row"><span>Subtotal sin IVA</span><b id="base">$0.00</b></div>
-    <div class="row"><span>IVA 13%</span><b id="iva">$0.00</b></div>
-    <div class="row"><span>TOTAL</span><span class="tot" id="total">$0.00</span></div>
-    <label>Tipo de documento</label>
-    <select id="tipo"><option value="01">Factura (01) · Consumidor final</option><option value="03">Crédito Fiscal (03)</option></select>
-    <div id="ccf" class="hide"><label>Cliente (razón social)</label><input id="cli" placeholder="Ej. Comercial El Oriente, S.A. de C.V."><label>NIT</label><input id="nit" placeholder="0614-000000-000-0"><label>NRC</label><input id="nrc" placeholder="123456-7"></div>
-    <label>Forma de pago</label>
-    <select id="pago"><option>Efectivo</option><option>Tarjeta</option></select>
-    <div id="efe"><label>Efectivo recibido</label><input id="rec" type="number" step="0.01" placeholder="0.00"><div class="row"><span>Cambio</span><b id="cambio">$0.00</b></div></div>
-    <div style="display:flex;gap:8px;margin-top:12px"><button class="btn d" id="vaciar">Vaciar</button><button class="btn p" id="cobrar" style="flex:1">Cobrar y emitir DTE</button></div>
-  </div>
-</section>
-<section id="t-ventas" class="hide card">
-  <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap"><button class="btn p" id="transmitir">Transmitir pendientes a Hacienda (simulado)</button><button class="btn d" id="reset">Reiniciar demo</button></div>
-  <div style="overflow:auto"><table><thead><tr><th>N.° control</th><th>Fecha</th><th>Tipo</th><th>Total</th><th>Pago</th><th>Estado</th><th></th></tr></thead><tbody id="vt"></tbody></table></div>
-</section>
-<section id="t-resumen" class="hide">
-  <div class="kp" id="kp"></div>
-  <div class="card"><h3 style="margin-top:0">Productos más vendidos</h3><table><tbody id="top"></tbody></table></div>
-</section>
+
+<main id="main-content">
+  <!-- CAJA -->
+  <section id="t-caja" class="pos" aria-label="Punto de venta">
+    <div class="card">
+      <h2 style="margin:0 0 8px;font-size:1.15rem">Productos</h2>
+      <div class="search-wrap">
+        <label for="buscar">Buscar producto</label>
+        <input id="buscar" type="search" placeholder="Escribe para filtrar (ej. helado, cono, agua)…" autocomplete="off">
+      </div>
+      <div class="grid" id="prods"></div>
+      <div id="prods-empty" class="empty-msg hide" role="status" aria-live="polite">Sin resultados para tu búsqueda.</div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 8px;font-size:1.15rem">Venta actual</h2>
+      <div id="cart"></div>
+      <div class="row hide" id="row-desc"><span>Descuento aplicado</span><b id="desc-tot" class="neg">-$0.00</b></div>
+      <div class="row"><span>Subtotal sin IVA</span><b id="base">$0.00</b></div>
+      <div class="row"><span>IVA 13%</span><b id="iva">$0.00</b></div>
+      <div class="row"><span>TOTAL</span><span class="tot" id="total">$0.00</span></div>
+
+      <label for="tipo">Tipo de documento</label>
+      <select id="tipo">
+        <option value="01">Factura (01) · Consumidor final</option>
+        <option value="03">Crédito Fiscal (03)</option>
+      </select>
+
+      <div id="ccf" class="hide">
+        <label for="cli">Cliente (razón social)</label>
+        <input id="cli" placeholder="Ej. Comercial El Oriente, S.A. de C.V.">
+        <label for="nit">NIT (ficticio)</label>
+        <input id="nit" placeholder="0000-000000-000-0">
+        <label for="nrc">NRC (ficticio)</label>
+        <input id="nrc" placeholder="000000-0">
+      </div>
+
+      <label for="pago">Forma de pago</label>
+      <select id="pago">
+        <option value="Efectivo">Efectivo</option>
+        <option value="Tarjeta">Tarjeta</option>
+      </select>
+
+      <div id="efe">
+        <label for="rec">Efectivo recibido</label>
+        <input id="rec" type="number" step="0.01" min="0" placeholder="0.00">
+        <div class="row"><span>Cambio</span><b id="cambio">$0.00</b></div>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button type="button" class="btn d" id="vaciar">Vaciar</button>
+        <button type="button" class="btn p" id="cobrar" style="flex:1">Cobrar y emitir DTE</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- VENTAS / DTE -->
+  <section id="t-ventas" class="hide card" aria-label="Ventas y documentos DTE">
+    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+      <button type="button" class="btn p" id="transmitir">Transmitir pendientes a Hacienda (simulado)</button>
+      <button type="button" class="btn" id="export-csv">Exportar resumen a CSV</button>
+      <button type="button" class="btn d" id="reset">Reiniciar demo</button>
+    </div>
+    <div style="overflow:auto">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">N.° control</th>
+            <th scope="col">Fecha</th>
+            <th scope="col">Tipo</th>
+            <th scope="col">Total</th>
+            <th scope="col">Pago</th>
+            <th scope="col">Estado</th>
+            <th scope="col">Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="vt"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- RESUMEN -->
+  <section id="t-resumen" class="hide" aria-label="Resumen de ventas">
+    <div style="display:flex;justify-content:flex-end;margin-bottom:12px">
+      <button type="button" class="btn" id="export-csv-res">Exportar resumen a CSV</button>
+    </div>
+    <div class="kp" id="kp"></div>
+    <div class="card">
+      <h2 style="margin:0 0 10px;font-size:1.1rem">Productos más vendidos (neto)</h2>
+      <table>
+        <tbody id="top"></tbody>
+      </table>
+    </div>
+  </section>
 </main>
-<div class="modal" id="modal"><div class="box" id="ticket"></div></div>
+
+<!-- Modal Ticket / DTE -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Ticket y detalle del DTE simulado">
+  <div class="box" id="ticket" tabindex="-1"></div>
+</div>
+
+<!-- Modal Nota de Crédito (05) -->
+<div class="modal" id="modal-nc" role="dialog" aria-modal="true" aria-labelledby="nc-title">
+  <div class="modal-dark" id="nc-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <h3 id="nc-title">Emitir Nota de Crédito (05) simulada</h3>
+      <button type="button" class="btn sm" id="nc-close-x" aria-label="Cerrar ventana de nota de crédito">✕</button>
+    </div>
+    <p id="nc-ref-info" style="color:var(--mut);font-size:13px;margin:4px 0 10px"></p>
+
+    <div id="nc-err" class="err-msg hide" role="alert" aria-live="assertive"></div>
+
+    <label for="nc-motivo">Motivo de la Nota de Crédito</label>
+    <select id="nc-motivo">
+      <option value="Devolución parcial de mercadería">Devolución parcial de mercadería</option>
+      <option value="Devolución total de mercadería">Devolución total de mercadería</option>
+      <option value="Rebaja o ajuste posterior">Rebaja o ajuste posterior</option>
+      <option value="Error en cantidad facturada">Error en cantidad facturada</option>
+    </select>
+
+    <div class="nc-lines">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Producto</th>
+            <th scope="col">Vendido</th>
+            <th scope="col">Devuelto</th>
+            <th scope="col">Disponible</th>
+            <th scope="col">Devolver</th>
+          </tr>
+        </thead>
+        <tbody id="nc-lines-body"></tbody>
+      </table>
+    </div>
+
+    <div class="row" style="border-bottom:0">
+      <span>Total a acreditar (resta en resumen)</span>
+      <strong id="nc-preview-total" style="font-size:18px;color:var(--ac)">-$0.00</strong>
+    </div>
+
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap">
+      <button type="button" class="btn" id="nc-cancel">Cancelar</button>
+      <button type="button" class="btn p" id="nc-submit">Emitir Nota de Crédito (05)</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast de avisos en pantalla -->
+<div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<script src="../pmv/nx.js"></script>
 <script>
-const PRODS=[["Helado 1 bola",0.75],["Helado 2 bolas",1.25],["Cono sencillo",1.00],["Cono doble",1.75],["Barquillo",1.50],["Sundae",2.25],["Malteada",2.75],["Paleta de crema",0.80],["Paleta de agua",0.50],["Litro de helado",5.50],["Agua 600 ml",0.60],["Gaseosa 355 ml",0.90]];
-let mem={},store={get(k){try{return localStorage.getItem(k)}catch(e){return mem[k]||null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){mem[k]=v}}};
-let ventas=JSON.parse(store.get("nx_ventas")||"null"),cart={},seq=parseInt(store.get("nx_seq")||"0");
-function seed(){ // datos de ejemplo
-  ventas=[];let d=new Date();
-  for(let i=0;i<14;i++){let it=[],n=1+i%3;for(let j=0;j<n;j++){let p=PRODS[(i+j*3)%PRODS.length];it.push({n:p[0],p:p[1],q:1+(i+j)%2})}
-    let t=it.reduce((s,x)=>s+x.p*x.q,0);seq++;ventas.push(doc(it,t,i%5==0?"03":"01",i%2?"Tarjeta":"Efectivo",i==13?"CONTINGENCIA":"PROCESADO",new Date(d-(14-i)*36e5)))}
-  save()}
-function uuid(){return"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{let r=Math.random()*16|0;return(c=="x"?r:r&3|8).toString(16).toUpperCase()})}
-function doc(items,total,tipo,pago,estado,fecha,cli){
-  let base=+(total/1.13).toFixed(2),iva=+(total-base).toFixed(2);
-  return{ctrl:"DTE-"+tipo+"-M001P001-"+String(seq).padStart(15,"0"),cod:uuid(),fecha:fecha.toISOString(),tipo,items,total:+total.toFixed(2),base,iva,pago,estado,cli:cli||null,sello:estado=="PROCESADO"?"2026"+uuid().replace(/-/g,"").slice(0,34):null}}
-function save(){store.set("nx_ventas",JSON.stringify(ventas));store.set("nx_seq",seq)}
-const $=s=>document.querySelector(s),m=n=>"$"+n.toFixed(2);
-$("#prods").innerHTML=PRODS.map((p,i)=>`<button class="prod" data-i="${i}"><div class="n">${p[0]}</div><div class="p">${m(p[1])}</div></button>`).join("");
-$("#prods").onclick=e=>{let b=e.target.closest(".prod");if(!b)return;let i=b.dataset.i;cart[i]=(cart[i]||0)+1;draw()};
-function totalc(){return Object.entries(cart).reduce((s,[i,q])=>s+PRODS[i][1]*q,0)}
-function draw(){
-  let t=totalc(),b=t/1.13;
-  $("#cart").innerHTML=Object.keys(cart).length?Object.entries(cart).map(([i,q])=>`<div class="row"><span>${PRODS[i][0]}</span><span class="q"><button data-a="-" data-i="${i}">−</button> ${q} <button data-a="+" data-i="${i}">+</button></span><b>${m(PRODS[i][1]*q)}</b></div>`).join(""):'<div style="color:var(--mut);padding:10px 0">Toca un producto para agregarlo.</div>';
-  $("#total").textContent=m(t);$("#base").textContent=m(b);$("#iva").textContent=m(t-b);
-  let r=parseFloat($("#rec").value)||0;$("#cambio").textContent=m(Math.max(0,r-t))}
-$("#cart").onclick=e=>{let b=e.target.closest("button");if(!b)return;let i=b.dataset.i;cart[i]+=b.dataset.a=="+"?1:-1;if(cart[i]<=0)delete cart[i];draw()};
-$("#rec").oninput=draw;$("#vaciar").onclick=()=>{cart={};draw()};
-$("#tipo").onchange=()=>$("#ccf").classList.toggle("hide",$("#tipo").value!="03");
-$("#pago").onchange=()=>$("#efe").classList.toggle("hide",$("#pago").value!="Efectivo");
-$("#cobrar").onclick=()=>{
-  let t=totalc();if(!t)return alert("Agrega productos a la venta.");
-  let tipo=$("#tipo").value,cli=null;
-  if(tipo=="03"){cli={n:$("#cli").value.trim(),nit:$("#nit").value.trim(),nrc:$("#nrc").value.trim()};if(!cli.n||!cli.nit||!cli.nrc)return alert("El Crédito Fiscal requiere razón social, NIT y NRC.")}
-  if($("#pago").value=="Efectivo"&&(parseFloat($("#rec").value)||0)<t)return alert("El efectivo recibido es menor al total.");
-  let it=Object.entries(cart).map(([i,q])=>({n:PRODS[i][0],p:PRODS[i][1],q}));seq++;
-  let v=doc(it,t,tipo,$("#pago").value,$("#cont").checked?"CONTINGENCIA":"PROCESADO",new Date(),cli);
-  ventas.push(v);save();cart={};$("#rec").value="";draw();ver(ventas.length-1)};
-function ver(i){let v=ventas[i];
-  $("#ticket").innerHTML=`<div style="text-align:center"><b>HELADERÍA DEMO, S.A. DE C.V.</b><br>NIT 0000-000000-000-0 · NRC 000000-0<br>${v.tipo=="01"?"FACTURA":"COMPROBANTE DE CRÉDITO FISCAL"}</div><hr>
-  ${v.cli?`Cliente: ${v.cli.n}<br>NIT: ${v.cli.nit} · NRC: ${v.cli.nrc}<hr>`:""}
-  ${v.items.map(x=>`${x.q} x ${x.n}<span style="float:right">${m(x.p*x.q)}</span><br>`).join("")}<hr>
-  Subtotal sin IVA<span style="float:right">${m(v.base)}</span><br>IVA 13%<span style="float:right">${m(v.iva)}</span><br><b>TOTAL<span style="float:right">${m(v.total)}</span></b><hr>
-  Pago: ${v.pago}<br>Control: ${v.ctrl}<br>Cód. generación: ${v.cod}<br>Estado: <b>${v.estado}</b>${v.estado=="CONTINGENCIA"?" (se transmitirá al restablecerse el servicio)":""}<br>${v.sello?"Sello: "+v.sello+"<br>":""}
-  <div style="text-align:center;margin:10px 0"><svg width="90" height="90" viewBox="0 0 9 9">${[...v.cod.replace(/-/g,"")].slice(0,81).map((c,k)=>parseInt(c,16)%2?`<rect x="${k%9}" y="${(k/9)|0}" width="1" height="1"/>`:"").join("")}</svg><br><small>QR de consulta (simulado)</small></div>
-  <details><summary>Ver JSON del DTE (simulado)</summary><pre>${JSON.stringify({identificacion:{version:v.tipo=="01"?1:3,ambiente:"00",tipoDte:v.tipo,numeroControl:v.ctrl,codigoGeneracion:v.cod,fecEmi:v.fecha.slice(0,10)},resumen:{totalGravada:v.base,totalIva:v.iva,montoTotalOperacion:v.total},selloRecibido:v.sello},null,1)}</pre></details>
-  <div style="display:flex;gap:8px;margin-top:10px"><button class="btn" onclick="window.print()" style="color:#111">Imprimir</button><button class="btn p" onclick="document.getElementById('modal').classList.remove('on')">Cerrar</button></div>`;
-  $("#modal").classList.add("on")}
-function tabla(){
-  $("#vt").innerHTML=ventas.slice().reverse().map((v,k)=>{let i=ventas.length-1-k;return`<tr><td>${v.ctrl.slice(0,32)}…</td><td>${new Date(v.fecha).toLocaleString("es-SV")}</td><td>${v.tipo=="01"?"Factura":"CCF"}</td><td>${m(v.total)}</td><td>${v.pago}</td><td><span class="tag ${v.estado=="PROCESADO"?"ok":"cont"}">${v.estado}</span></td><td><button class="btn" onclick="ver(${i})">Ver</button></td></tr>`}).join("")}
-$("#transmitir").onclick=()=>{let n=0;ventas.forEach(v=>{if(v.estado=="CONTINGENCIA"){v.estado="PROCESADO";v.sello="2026"+uuid().replace(/-/g,"").slice(0,34);n++}});save();tabla();alert(n?n+" documento(s) transmitido(s) (simulado).":"No hay documentos en contingencia.")};
-$("#reset").onclick=()=>{if(confirm("¿Reiniciar la demo con los datos de ejemplo?")){seq=0;seed();tabla();resumen()}};
-function resumen(){
-  let tot=ventas.reduce((s,v)=>s+v.total,0),pr=ventas.filter(v=>v.estado=="PROCESADO").length,ct=ventas.length-pr;
-  $("#kp").innerHTML=[["Ventas totales",m(tot)],["Documentos emitidos",ventas.length],["DTE procesados",(ventas.length?pr/ventas.length*100:0).toFixed(1)+"%"],["En contingencia",ct],["Ticket promedio",m(ventas.length?tot/ventas.length:0)],["IVA generado",m(ventas.reduce((s,v)=>s+v.iva,0))]].map(x=>`<div class="card"><div class="l">${x[0]}</div><div class="v">${x[1]}</div></div>`).join("");
-  let c={};ventas.forEach(v=>v.items.forEach(x=>c[x.n]=(c[x.n]||0)+x.q));
-  $("#top").innerHTML=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([n,q])=>`<tr><td>${n}</td><td style="text-align:right"><b>${q}</b> uds</td></tr>`).join("")}
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x==b));["caja","ventas","resumen"].forEach(t=>$("#t-"+t).classList.toggle("hide",t!=b.dataset.t));if(b.dataset.t=="ventas")tabla();if(b.dataset.t=="resumen")resumen()});
-$("#modal").onclick=e=>{if(e.target.id=="modal")$("#modal").classList.remove("on")};
-if(!ventas||!ventas.length){ventas=[];seed()}
-draw();
+(function () {
+  'use strict';
+
+  const PRODS = [
+    ["Helado 1 bola", 0.75],
+    ["Helado 2 bolas", 1.25],
+    ["Cono sencillo", 1.00],
+    ["Cono doble", 1.75],
+    ["Barquillo", 1.50],
+    ["Sundae", 2.25],
+    ["Malteada", 2.75],
+    ["Paleta de crema", 0.80],
+    ["Paleta de agua", 0.50],
+    ["Litro de helado", 5.50],
+    ["Agua 600 ml", 0.60],
+    ["Gaseosa 355 ml", 0.90]
+  ];
+
+  let mem = {};
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return mem[k] || null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) { mem[k] = v; } }
+  };
+
+  let ventas = JSON.parse(store.get("nx_ventas") || "null");
+  let cart = {}; // { [prodIndex]: { q: number, d: number (0..100) } }
+  let seq = parseInt(store.get("nx_seq") || "0", 10) || 0;
+  let filtroTexto = "";
+  let thermalMode = false;
+  let ncOrigIdx = null;
+  let lastFocusEl = null;
+  let toastTimer = null;
+
+  const $ = s => document.querySelector(s);
+  const m = n => (n < 0 ? "-$" + Math.abs(n).toFixed(2) : "$" + Number(n).toFixed(2));
+  const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+  function toast(msg, kind) {
+    const el = $("#toast");
+    el.textContent = msg;
+    el.className = "toast on" + (kind ? " " + kind : "");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.classList.remove("on"); }, 4200);
+  }
+
+  function uuid() {
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
+      let r = Math.random() * 16 | 0;
+      return (c === "x" ? r : (r & 3 | 8)).toString(16).toUpperCase();
+    });
+  }
+
+  function doc(items, total, tipo, pago, estado, fecha, cli, extra) {
+    const base = +(total / 1.13).toFixed(2);
+    const iva = +(total - base).toFixed(2);
+    const out = {
+      ctrl: "DTE-" + tipo + "-M001P001-" + String(seq).padStart(15, "0"),
+      cod: uuid(),
+      fecha: fecha.toISOString(),
+      tipo,
+      items,
+      total: +total.toFixed(2),
+      base,
+      iva,
+      pago,
+      estado,
+      cli: cli || null,
+      sello: estado === "PROCESADO" ? "2026" + uuid().replace(/-/g, "").slice(0, 34) : null
+    };
+    if (extra) Object.assign(out, extra);
+    return out;
+  }
+
+  function save() {
+    store.set("nx_ventas", JSON.stringify(ventas));
+    store.set("nx_seq", String(seq));
+  }
+
+  function seed() {
+    ventas = [];
+    const d = new Date();
+    const clientesEjemplo = [
+      { n: "Comercial El Oriente, S.A. de C.V.", nit: "0000-000000-000-0", nrc: "000001-0" },
+      { n: "Distribuidora San Miguel, S.A. de C.V.", nit: "0000-000000-000-1", nrc: "000002-8" },
+      { n: "Inversiones Chaparrastique, Ltda.", nit: "0000-000000-000-2", nrc: "000003-6" }
+    ];
+    let ccfIdx = 0;
+    for (let i = 0; i < 14; i++) {
+      let it = [], n = 1 + i % 3;
+      for (let j = 0; j < n; j++) {
+        let p = PRODS[(i + j * 3) % PRODS.length];
+        it.push({ n: p[0], p: p[1], q: 1 + (i + j) % 2, d: 0 });
+      }
+      let t = it.reduce((s, x) => s + x.p * x.q, 0);
+      seq++;
+      let tipo = i % 5 === 0 ? "03" : "01";
+      let cli = tipo === "03" ? clientesEjemplo[(ccfIdx++) % clientesEjemplo.length] : null;
+      ventas.push(doc(it, t, tipo, i % 2 ? "Tarjeta" : "Efectivo", i === 13 ? "CONTINGENCIA" : "PROCESADO", new Date(d - (14 - i) * 36e5), cli));
+    }
+    save();
+  }
+
+  /* Helpers de notas de crédito */
+  function devueltoPorLinea(ccfCtrl) {
+    const mapa = {};
+    ventas.forEach(v => {
+      if (v.tipo === "05" && v.relCtrl === ccfCtrl) {
+        v.items.forEach(x => {
+          const k = x.idx != null ? String(x.idx) : x.n;
+          mapa[k] = (mapa[k] || 0) + x.q;
+        });
+      }
+    });
+    return mapa;
+  }
+
+  function tieneNc(ctrl) {
+    return ventas.some(v => v.tipo === "05" && v.relCtrl === ctrl);
+  }
+
+  /* Productos + Buscador */
+  function renderProds() {
+    const q = norm(filtroTexto.trim());
+    const visibles = PRODS.map((p, i) => ({ p, i })).filter(({ p }) => !q || norm(p[0]).includes(q));
+    $("#prods").innerHTML = visibles.map(({ p, i }) =>
+      `<button type="button" class="prod" data-i="${i}"><div class="n">${esc(p[0])}</div><div class="p">${m(p[1])}</div></button>`
+    ).join("");
+    const emptyEl = $("#prods-empty");
+    if (!visibles.length) {
+      emptyEl.textContent = `Sin resultados para "${filtroTexto.trim()}".`;
+      emptyEl.classList.remove("hide");
+    } else {
+      emptyEl.classList.add("hide");
+    }
+  }
+
+  $("#buscar").addEventListener("input", e => {
+    filtroTexto = e.target.value;
+    renderProds();
+  });
+
+  $("#prods").addEventListener("click", e => {
+    const b = e.target.closest(".prod");
+    if (!b) return;
+    const i = b.dataset.i;
+    if (!cart[i]) cart[i] = { q: 0, d: 0 };
+    cart[i].q += 1;
+    draw();
+  });
+
+  function calcCart() {
+    let bruto = 0, descuento = 0, total = 0;
+    Object.entries(cart).forEach(([i, item]) => {
+      const precio = PRODS[i][1];
+      const subBruto = precio * item.q;
+      const pct = Math.min(100, Math.max(0, Number(item.d) || 0));
+      const descLinea = +(subBruto * (pct / 100)).toFixed(2);
+      const netoLinea = +(subBruto - descLinea).toFixed(2);
+      bruto += subBruto;
+      descuento += descLinea;
+      total += netoLinea;
+    });
+    total = +total.toFixed(2);
+    descuento = +descuento.toFixed(2);
+    const base = +(total / 1.13).toFixed(2);
+    const iva = +(total - base).toFixed(2);
+    return { bruto, descuento, total, base, iva };
+  }
+
+  function updateCartTotalsUI() {
+    const c = calcCart();
+    $("#row-desc").classList.toggle("hide", c.descuento <= 0);
+    $("#desc-tot").textContent = m(-c.descuento);
+    $("#total").textContent = m(c.total);
+    $("#base").textContent = m(c.base);
+    $("#iva").textContent = m(c.iva);
+    const r = parseFloat($("#rec").value) || 0;
+    $("#cambio").textContent = m(Math.max(0, r - c.total));
+  }
+
+  function draw() {
+    const entries = Object.entries(cart);
+    $("#cart").innerHTML = entries.length ? entries.map(([i, item]) => {
+      const p = PRODS[i];
+      const subBruto = p[1] * item.q;
+      const pct = Math.min(100, Math.max(0, Number(item.d) || 0));
+      const desc = +(subBruto * (pct / 100)).toFixed(2);
+      const neto = +(subBruto - desc).toFixed(2);
+      return `<div class="cart-item" data-row="${i}">
+        <div class="cart-top">
+          <span>${esc(p[0])}</span>
+          <span class="q">
+            <button type="button" data-a="-" data-i="${i}" aria-label="Restar una unidad de ${esc(p[0])}">−</button>
+            <span aria-label="Cantidad">${item.q}</span>
+            <button type="button" data-a="+" data-i="${i}" aria-label="Sumar una unidad de ${esc(p[0])}">+</button>
+          </span>
+          <b class="line-neto">${m(neto)}</b>
+        </div>
+        <div class="cart-sub">
+          <span class="disc-ctl">
+            <label for="disc-${i}" style="margin:0;display:inline;font-size:12px">Desc. %</label>
+            <input id="disc-${i}" class="disc-in" data-i="${i}" type="number" min="0" max="100" step="1" value="${pct}" aria-label="Descuento porcentual para ${esc(p[0])}">
+          </span>
+          <span class="line-desc-info">${pct > 0 ? `Ahorro: ${m(-desc)} (antes ${m(subBruto)})` : `Unit.: ${m(p[1])}`}</span>
+        </div>
+      </div>`;
+    }).join("") : '<div style="color:var(--mut);padding:10px 0">Toca un producto para agregarlo.</div>';
+    updateCartTotalsUI();
+  }
+
+  $("#cart").addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    const i = b.dataset.i;
+    if (!cart[i]) return;
+    cart[i].q += b.dataset.a === "+" ? 1 : -1;
+    if (cart[i].q <= 0) delete cart[i];
+    draw();
+  });
+
+  $("#cart").addEventListener("input", e => {
+    const inp = e.target.closest(".disc-in");
+    if (!inp) return;
+    const i = inp.dataset.i;
+    if (!cart[i]) return;
+    let val = parseFloat(inp.value);
+    if (isNaN(val) || val < 0) val = 0;
+    if (val > 100) {
+      val = 100;
+      inp.value = "100";
+      toast("El descuento por línea debe estar entre 0 % y 100 %.", "err");
+    }
+    cart[i].d = val;
+    const row = inp.closest(".cart-item");
+    const subBruto = PRODS[i][1] * cart[i].q;
+    const desc = +(subBruto * (val / 100)).toFixed(2);
+    const neto = +(subBruto - desc).toFixed(2);
+    row.querySelector(".line-neto").textContent = m(neto);
+    row.querySelector(".line-desc-info").textContent = val > 0 ? `Ahorro: ${m(-desc)} (antes ${m(subBruto)})` : `Unit.: ${m(PRODS[i][1])}`;
+    updateCartTotalsUI();
+  });
+
+  $("#rec").addEventListener("input", updateCartTotalsUI);
+  $("#vaciar").addEventListener("click", () => { cart = {}; draw(); toast("Carrito vaciado."); });
+  $("#tipo").addEventListener("change", () => $("#ccf").classList.toggle("hide", $("#tipo").value !== "03"));
+  $("#pago").addEventListener("change", () => $("#efe").classList.toggle("hide", $("#pago").value !== "Efectivo"));
+
+  $("#cobrar").addEventListener("click", () => {
+    const entries = Object.entries(cart);
+    if (!entries.length) {
+      toast("Agrega productos a la venta antes de cobrar.", "err");
+      return;
+    }
+    const c = calcCart();
+    const tipo = $("#tipo").value;
+    let cli = null;
+    if (tipo === "03") {
+      cli = { n: $("#cli").value.trim(), nit: $("#nit").value.trim(), nrc: $("#nrc").value.trim() };
+      if (!cli.n || !cli.nit || !cli.nrc) {
+        toast("El Crédito Fiscal requiere razón social, NIT y NRC.", "err");
+        return;
+      }
+    }
+    if ($("#pago").value === "Efectivo" && (parseFloat($("#rec").value) || 0) < c.total) {
+      toast("El efectivo recibido es menor al total.", "err");
+      return;
+    }
+    const it = entries.map(([i, item]) => {
+      const subBruto = PRODS[i][1] * item.q;
+      const pct = Math.min(100, Math.max(0, Number(item.d) || 0));
+      const desc = +(subBruto * (pct / 100)).toFixed(2);
+      return { n: PRODS[i][0], p: PRODS[i][1], q: item.q, d: pct, desc };
+    });
+    seq++;
+    const v = doc(it, c.total, tipo, $("#pago").value, $("#cont").checked ? "CONTINGENCIA" : "PROCESADO", new Date(), cli, { descTotal: c.descuento });
+    ventas.push(v);
+    save();
+    cart = {};
+    $("#rec").value = "";
+    draw();
+    toast("Documento " + v.ctrl + " emitido (simulado).", "ok");
+    ver(ventas.length - 1);
+  });
+
+  function tipoNombre(t) {
+    if (t === "01") return "Factura";
+    if (t === "03") return "CCF";
+    if (t === "05") return "NC (05)";
+    return t;
+  }
+
+  function tipoTituloTicket(t) {
+    if (t === "01") return "FACTURA";
+    if (t === "03") return "COMPROBANTE DE CRÉDITO FISCAL";
+    if (t === "05") return "NOTA DE CRÉDITO (05)";
+    return "DOCUMENTO DTE";
+  }
+
+  function abrirModal(modalEl, focusEl) {
+    lastFocusEl = document.activeElement;
+    modalEl.classList.add("on");
+    if (focusEl) setTimeout(() => focusEl.focus(), 20);
+  }
+
+  function cerrarModales() {
+    $("#modal").classList.remove("on");
+    $("#modal-nc").classList.remove("on");
+    thermalMode = false;
+    $("#ticket").classList.remove("thermal");
+    if (lastFocusEl && typeof lastFocusEl.focus === "function") lastFocusEl.focus();
+  }
+
+  function ver(i) {
+    const v = ventas[i];
+    if (!v) return;
+    thermalMode = false;
+    $("#ticket").classList.remove("thermal");
+
+    const esNc = v.tipo === "05";
+    const descTotal = v.descTotal || v.items.reduce((s, x) => s + (x.desc || 0), 0);
+    const jsonObj = {
+      identificacion: {
+        version: v.tipo === "01" ? 1 : 3,
+        ambiente: "00",
+        tipoDte: v.tipo,
+        numeroControl: v.ctrl,
+        codigoGeneracion: v.cod,
+        fecEmi: v.fecha.slice(0, 10)
+      },
+      resumen: {
+        totalDescu: +descTotal.toFixed(2),
+        totalGravada: v.base,
+        totalIva: v.iva,
+        montoTotalOperacion: v.total
+      },
+      selloRecibido: v.sello
+    };
+    if (esNc) {
+      jsonObj.documentoRelacionado = [{
+        tipoDocumento: "03",
+        tipoGeneracion: 2,
+        numeroDocumento: v.relCod,
+        numeroControl: v.relCtrl,
+        fechaEmision: (v.relFecha || v.fecha).slice(0, 10)
+      }];
+      jsonObj.extension = { observaciones: v.motivo || "Nota de crédito simulada" };
+    }
+
+    const linesHtml = v.items.map(x => {
+      const subBruto = x.p * x.q;
+      const desc = x.desc != null ? x.desc : +(subBruto * ((x.d || 0) / 100)).toFixed(2);
+      const neto = +(subBruto - desc).toFixed(2);
+      const sign = esNc ? -1 : 1;
+      return `${x.q} x ${esc(x.n)}<span style="float:right">${m(sign * neto)}</span><br>` +
+        (x.d > 0 ? `<small style="color:#444">&nbsp;&nbsp;Desc. ${x.d}% (${m(-desc)})</small><br>` : "");
+    }).join("");
+
+    const signTot = esNc ? -1 : 1;
+
+    $("#ticket").innerHTML = `
+      <div class="thermal-banner">VISTA PAPEL TÉRMICO 80 mm</div>
+      <div style="text-align:center">
+        <b>HELADERÍA DEMO, S.A. DE C.V.</b><br>
+        NIT 0000-000000-000-0 · NRC 000000-0<br>
+        ${tipoTituloTicket(v.tipo)}
+      </div><hr>
+      ${v.cli ? `Cliente: ${esc(v.cli.n)}<br>NIT: ${esc(v.cli.nit)} · NRC: ${esc(v.cli.nrc)}<hr>` : ""}
+      ${esNc ? `Doc. relacionado: ${esc(v.relCtrl)}<br>Motivo: ${esc(v.motivo || "Devolución")}<hr>` : ""}
+      ${linesHtml}<hr>
+      ${descTotal > 0 ? `Descuento<span style="float:right">${m(-descTotal)}</span><br>` : ""}
+      Subtotal sin IVA<span style="float:right">${m(signTot * v.base)}</span><br>
+      IVA 13%<span style="float:right">${m(signTot * v.iva)}</span><br>
+      <b>TOTAL<span style="float:right">${m(signTot * v.total)}</span></b><hr>
+      Pago: ${esc(v.pago)}<br>
+      Control: ${esc(v.ctrl)}<br>
+      Cód. generación: ${esc(v.cod)}<br>
+      Estado: <b>${esc(v.estado)}</b>${v.estado === "CONTINGENCIA" ? " (se transmitirá al restablecerse el servicio)" : ""}<br>
+      ${v.sello ? "Sello: " + esc(v.sello) + "<br>" : ""}
+      <div style="text-align:center;margin:10px 0">
+        <svg width="90" height="90" viewBox="0 0 9 9" aria-hidden="true">${[...v.cod.replace(/-/g, "")].slice(0, 81).map((c, k) => parseInt(c, 16) % 2 ? `<rect x="${k % 9}" y="${(k / 9) | 0}" width="1" height="1"/>` : "").join("")}</svg><br>
+        <small>QR de consulta (simulado)</small>
+      </div>
+      <details class="thermal-hide no-print">
+        <summary>Ver JSON del DTE (simulado)</summary>
+        <pre>${esc(JSON.stringify(jsonObj, null, 1))}</pre>
+      </details>
+      <div class="no-print" style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+        <button type="button" class="btn sm" id="btn-thermal">Vista de impresión</button>
+        <button type="button" class="btn sm" id="btn-ticket-print">Imprimir</button>
+        <button type="button" class="btn sm p" id="btn-ticket-close" style="margin-left:auto">Cerrar</button>
+      </div>`;
+
+    $("#btn-thermal").addEventListener("click", () => {
+      thermalMode = !thermalMode;
+      $("#ticket").classList.toggle("thermal", thermalMode);
+      $("#btn-thermal").textContent = thermalMode ? "Vista normal" : "Vista de impresión";
+    });
+    $("#btn-ticket-print").addEventListener("click", () => window.print());
+    $("#btn-ticket-close").addEventListener("click", cerrarModales);
+
+    abrirModal($("#modal"), $("#btn-ticket-close"));
+  }
+
+  /* Nota de Crédito (05) */
+  function abrirModalNc(origIdx) {
+    const v = ventas[origIdx];
+    if (!v || v.tipo !== "03" || v.estado !== "PROCESADO") return;
+    ncOrigIdx = origIdx;
+    const prevDev = devueltoPorLinea(v.ctrl);
+    $("#nc-ref-info").textContent = `CCF original: ${v.ctrl}${v.cli ? " · " + v.cli.n : ""}`;
+    $("#nc-err").classList.add("hide");
+    $("#nc-err").textContent = "";
+
+    $("#nc-lines-body").innerHTML = v.items.map((x, idx) => {
+      const dev = prevDev[String(idx)] || 0;
+      const disp = Math.max(0, x.q - dev);
+      const unitNeto = +(x.p * (1 - (x.d || 0) / 100)).toFixed(4);
+      return `<tr>
+        <td>${esc(x.n)}<br><small style="color:var(--mut)">${m(unitNeto)} c/u</small></td>
+        <td>${x.q}</td>
+        <td>${dev}</td>
+        <td><strong>${disp}</strong></td>
+        <td><input type="number" class="nc-qty" data-idx="${idx}" data-max="${disp}" min="0" max="${disp}" step="1" value="${disp > 0 ? 1 : 0}" ${disp === 0 ? "disabled" : ""} aria-label="Cantidad a devolver de ${esc(x.n)}"></td>
+      </tr>`;
+    }).join("");
+
+    actualizarPreviewNc();
+    abrirModal($("#modal-nc"), $("#nc-motivo"));
+  }
+
+  function actualizarPreviewNc() {
+    if (ncOrigIdx == null) return;
+    const v = ventas[ncOrigIdx];
+    let tot = 0;
+    document.querySelectorAll("#nc-lines-body .nc-qty").forEach(inp => {
+      const idx = parseInt(inp.dataset.idx, 10);
+      const q = Math.max(0, parseInt(inp.value, 10) || 0);
+      const item = v.items[idx];
+      const unitNeto = item.p * (1 - (item.d || 0) / 100);
+      tot += unitNeto * q;
+    });
+    $("#nc-preview-total").textContent = m(-tot);
+  }
+
+  $("#nc-lines-body").addEventListener("input", actualizarPreviewNc);
+
+  $("#nc-submit").addEventListener("click", () => {
+    if (ncOrigIdx == null) return;
+    const orig = ventas[ncOrigIdx];
+    const prevDev = devueltoPorLinea(orig.ctrl);
+    const errEl = $("#nc-err");
+    const inputs = Array.from(document.querySelectorAll("#nc-lines-body .nc-qty"));
+    const itemsNc = [];
+    let totalNc = 0;
+
+    for (const inp of inputs) {
+      const idx = parseInt(inp.dataset.idx, 10);
+      const item = orig.items[idx];
+      const disp = Math.max(0, item.q - (prevDev[String(idx)] || 0));
+      const valNum = Number(inp.value);
+      if (!Number.isInteger(valNum) || valNum < 0) {
+        errEl.textContent = `Ingresa una cantidad entera válida para ${item.n}.`;
+        errEl.classList.remove("hide");
+        inp.focus();
+        return;
+      }
+      if (valNum > disp) {
+        errEl.textContent = `No puedes devolver más de ${disp} unidad(es) de ${item.n} (vendido: ${item.q}, ya devuelto: ${prevDev[String(idx)] || 0}).`;
+        errEl.classList.remove("hide");
+        inp.focus();
+        return;
+      }
+      if (valNum > 0) {
+        const subBruto = item.p * valNum;
+        const pct = item.d || 0;
+        const desc = +(subBruto * (pct / 100)).toFixed(2);
+        const neto = +(subBruto - desc).toFixed(2);
+        itemsNc.push({ idx, n: item.n, p: item.p, q: valNum, d: pct, desc });
+        totalNc += neto;
+      }
+    }
+
+    if (!itemsNc.length) {
+      errEl.textContent = "Indica al menos 1 unidad a devolver para emitir la Nota de Crédito.";
+      errEl.classList.remove("hide");
+      return;
+    }
+
+    seq++;
+    const estadoNc = $("#cont").checked ? "CONTINGENCIA" : "PROCESADO";
+    const ncDoc = doc(itemsNc, +totalNc.toFixed(2), "05", orig.pago, estadoNc, new Date(), orig.cli, {
+      relCtrl: orig.ctrl,
+      relCod: orig.cod,
+      relFecha: orig.fecha,
+      motivo: $("#nc-motivo").value,
+      descTotal: itemsNc.reduce((s, x) => s + (x.desc || 0), 0)
+    });
+    ventas.push(ncDoc);
+    save();
+    cerrarModales();
+    tabla();
+    toast("Nota de Crédito " + ncDoc.ctrl + " emitida (simulada).", "ok");
+    ver(ventas.length - 1);
+  });
+
+  $("#nc-cancel").addEventListener("click", cerrarModales);
+  $("#nc-close-x").addEventListener("click", cerrarModales);
+
+  /* Tabla de ventas */
+  function tabla() {
+    $("#vt").innerHTML = ventas.slice().reverse().map((v, k) => {
+      const i = ventas.length - 1 - k;
+      const esNc = v.tipo === "05";
+      const conNc = v.tipo === "03" && tieneNc(v.ctrl);
+      const sign = esNc ? -1 : 1;
+
+      let ncBtnHtml = "";
+      if (v.tipo === "01") {
+        ncBtnHtml = `<button type="button" class="btn sm nc-disabled" disabled title="En Factura se invalida; la NC aplica a Crédito Fiscal">En Factura se invalida; la NC aplica a Crédito Fiscal</button>`;
+      } else if (v.tipo === "03") {
+        if (v.estado !== "PROCESADO") {
+          ncBtnHtml = `<button type="button" class="btn sm" disabled title="Transmite el CCF antes de emitir Nota de Crédito">NC (requiere procesado)</button>`;
+        } else {
+          const prevDev = devueltoPorLinea(v.ctrl);
+          const restante = v.items.reduce((s, x, idx) => s + Math.max(0, x.q - (prevDev[String(idx)] || 0)), 0);
+          if (restante > 0) {
+            ncBtnHtml = `<button type="button" class="btn sm btn-nc-open" data-idx="${i}">Nota de crédito</button>`;
+          } else {
+            ncBtnHtml = `<button type="button" class="btn sm" disabled>NC completa</button>`;
+          }
+        }
+      }
+
+      return `<tr>
+        <td>${esc(v.ctrl.slice(0, 32))}…</td>
+        <td>${new Date(v.fecha).toLocaleString("es-SV")}</td>
+        <td>${tipoNombre(v.tipo)}${conNc ? '<span class="tag nc-tag">Con NC</span>' : ""}</td>
+        <td class="${esNc ? "neg" : ""}">${m(sign * v.total)}</td>
+        <td>${esc(v.pago)}</td>
+        <td><span class="tag ${v.estado === "PROCESADO" ? "ok" : "cont"}">${esc(v.estado)}</span></td>
+        <td><div class="actions-cell"><button type="button" class="btn sm btn-ver" data-idx="${i}">Ver</button>${ncBtnHtml}</div></td>
+      </tr>`;
+    }).join("");
+  }
+
+  $("#vt").addEventListener("click", e => {
+    const bv = e.target.closest(".btn-ver");
+    if (bv) { ver(parseInt(bv.dataset.idx, 10)); return; }
+    const bnc = e.target.closest(".btn-nc-open");
+    if (bnc) { abrirModalNc(parseInt(bnc.dataset.idx, 10)); }
+  });
+
+  $("#transmitir").addEventListener("click", () => {
+    let n = 0;
+    ventas.forEach(v => {
+      if (v.estado === "CONTINGENCIA") {
+        v.estado = "PROCESADO";
+        v.sello = "2026" + uuid().replace(/-/g, "").slice(0, 34);
+        n++;
+      }
+    });
+    save();
+    tabla();
+    toast(n ? `${n} documento(s) transmitido(s) a Hacienda (simulado).` : "No hay documentos en contingencia.", n ? "ok" : "");
+  });
+
+  $("#reset").addEventListener("click", () => {
+    if (confirm("¿Reiniciar la demo con los datos de ejemplo?")) {
+      seq = 0;
+      seed();
+      tabla();
+      resumen();
+      toast("Demo reiniciada con datos de ejemplo.", "ok");
+    }
+  });
+
+  /* Resumen con NC restando */
+  function resumen() {
+    let ventasBrutas = 0, ncMonto = 0, ivaNeto = 0, cantVentas = 0, cantNc = 0, pr = 0;
+    const prodNeto = {};
+
+    ventas.forEach(v => {
+      if (v.estado === "PROCESADO") pr++;
+      if (v.tipo === "05") {
+        ncMonto += v.total;
+        ivaNeto -= v.iva;
+        cantNc++;
+        v.items.forEach(x => { prodNeto[x.n] = (prodNeto[x.n] || 0) - x.q; });
+      } else {
+        ventasBrutas += v.total;
+        ivaNeto += v.iva;
+        cantVentas++;
+        v.items.forEach(x => { prodNeto[x.n] = (prodNeto[x.n] || 0) + x.q; });
+      }
+    });
+
+    const ventasNetas = +(ventasBrutas - ncMonto).toFixed(2);
+    const ct = ventas.length - pr;
+    const ticketProm = cantVentas ? ventasNetas / cantVentas : 0;
+
+    $("#kp").innerHTML = [
+      ["Ventas netas", m(ventasNetas)],
+      ["Notas de crédito (05)", `${cantNc} (${m(-ncMonto)})`],
+      ["Documentos emitidos", ventas.length],
+      ["DTE procesados", (ventas.length ? (pr / ventas.length * 100) : 0).toFixed(1) + "%"],
+      ["En contingencia", ct],
+      ["Ticket promedio", m(ticketProm)],
+      ["IVA neto generado", m(ivaNeto)]
+    ].map(x => `<div class="card"><div class="l">${x[0]}</div><div class="v">${x[1]}</div></div>`).join("");
+
+    const topRows = Object.entries(prodNeto)
+      .filter(([, q]) => q > 0)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 6);
+
+    $("#top").innerHTML = topRows.length
+      ? topRows.map(([n, q]) => `<tr><td>${esc(n)}</td><td style="text-align:right"><b>${q}</b> uds</td></tr>`).join("")
+      : `<tr><td colspan="2" style="color:var(--mut)">Sin unidades netas vendidas.</td></tr>`;
+  }
+
+  /* Exportar CSV (UTF-8 con BOM, coma, comillas escapadas) */
+  function csvCell(val) {
+    const s = String(val == null ? "" : val);
+    if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function exportarCsv() {
+    const filas = [
+      ["Control", "Fecha", "Tipo", "Cliente", "Base", "IVA", "Total", "Pago", "Estado"]
+    ];
+    let baseNeta = 0, ivaNeto = 0, totalNeto = 0, ventasTotal = 0, ncTotal = 0;
+
+    ventas.forEach(v => {
+      const sign = v.tipo === "05" ? -1 : 1;
+      const b = +(sign * v.base).toFixed(2);
+      const iv = +(sign * v.iva).toFixed(2);
+      const t = +(sign * v.total).toFixed(2);
+      baseNeta += b;
+      ivaNeto += iv;
+      totalNeto += t;
+      if (v.tipo === "05") ncTotal += v.total;
+      else ventasTotal += v.total;
+
+      filas.push([
+        v.ctrl,
+        v.fecha,
+        tipoNombre(v.tipo),
+        v.cli ? v.cli.n : "Consumidor final",
+        b.toFixed(2),
+        iv.toFixed(2),
+        t.toFixed(2),
+        v.pago,
+        v.estado
+      ]);
+    });
+
+    filas.push(["", "", "", "", "", "", "", "", ""]);
+    filas.push(["TOTAL VENTAS BRUTAS", "", "", "", "", "", ventasTotal.toFixed(2), "", ""]);
+    filas.push(["MENOS NOTAS DE CRÉDITO (05)", "", "", "", "", "", (-ncTotal).toFixed(2), "", ""]);
+    filas.push(["TOTALES NETOS", "", "Documentos: " + ventas.length, "", baseNeta.toFixed(2), ivaNeto.toFixed(2), totalNeto.toFixed(2), "", ""]);
+
+    const csv = "\uFEFF" + filas.map(r => r.map(csvCell).join(",")).join("\r\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "nexus-pos-resumen-ventas.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast("Resumen de ventas exportado a CSV.", "ok");
+  }
+
+  $("#export-csv").addEventListener("click", exportarCsv);
+  $("#export-csv-res").addEventListener("click", exportarCsv);
+
+  /* Navegación por pestañas */
+  document.querySelectorAll("nav button").forEach(b => {
+    b.addEventListener("click", () => {
+      document.querySelectorAll("nav button").forEach(x => {
+        const on = x === b;
+        x.classList.toggle("on", on);
+        x.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      ["caja", "ventas", "resumen"].forEach(t => $("#t-" + t).classList.toggle("hide", t !== b.dataset.t));
+      if (b.dataset.t === "ventas") tabla();
+      if (b.dataset.t === "resumen") resumen();
+    });
+  });
+
+  /* Cierre de modales por clic fuera o Escape */
+  $("#modal").addEventListener("click", e => { if (e.target.id === "modal") cerrarModales(); });
+  $("#modal-nc").addEventListener("click", e => { if (e.target.id === "modal-nc") cerrarModales(); });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && ($("#modal").classList.contains("on") || $("#modal-nc").classList.contains("on"))) {
+      cerrarModales();
+    }
+  });
+
+  /* Integración con el embudo (nx.js) */
+  try {
+    if (window.NX) {
+      window.NX.decorar();
+      const src = new URLSearchParams(window.location.search).get("src");
+      if (src === "pago" || src === "landing") {
+        window.NX.registrarUnaVez("entrada_demo", "nx_demo", { origen: src });
+      }
+    }
+  } catch (e) { /* no bloquear la demo si NX no está disponible */ }
+
+  if (!ventas || !ventas.length) {
+    ventas = [];
+    seed();
+  }
+  renderProds();
+  draw();
+})();
 </script>
 </body>
 </html>
