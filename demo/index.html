@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXUS POS · Demo del PMV</title>
+<style>
+:root{--bg:#0f1720;--card:#17212d;--line:#243242;--tx:#e8eef5;--mut:#8fa3b8;--ac:#22c3a6;--ac2:#3b82f6;--warn:#f5a524;--bad:#ef4444}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--tx)}
+.ban{background:#3a2f0b;color:#ffd27a;font-size:13px;padding:7px 14px;text-align:center}
+header{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.logo{font-weight:800;letter-spacing:.5px;font-size:20px}.logo b{color:var(--ac)}
+nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+nav button,.btn{background:var(--card);color:var(--tx);border:1px solid var(--line);padding:9px 14px;border-radius:8px;cursor:pointer;font-size:14px}
+nav button.on{background:var(--ac);color:#06241f;border-color:var(--ac);font-weight:700}
+.btn.p{background:var(--ac);color:#06241f;border:0;font-weight:700}.btn.d{border-color:var(--bad);color:#ffb4b4}
+main{padding:16px;max-width:1200px;margin:auto}
+.pos{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}@media(max-width:820px){.pos{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.prod{background:#0f1a26;border:1px solid var(--line);border-radius:10px;padding:12px;cursor:pointer;text-align:left;color:var(--tx)}
+.prod:hover{border-color:var(--ac)}.prod .n{font-size:14px;font-weight:600}.prod .p{color:var(--ac);margin-top:6px;font-weight:700}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.q button{width:26px;height:26px;border-radius:6px;border:1px solid var(--line);background:#0f1a26;color:var(--tx);cursor:pointer}
+.tot{font-size:26px;font-weight:800;color:var(--ac)}
+input,select{background:#0f1a26;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:9px;width:100%;font-size:14px}
+label{font-size:12px;color:var(--mut);display:block;margin:8px 0 3px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mut);font-weight:600}
+.tag{padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700}.ok{background:#0e3b33;color:#5eead4}.cont{background:#47330a;color:#ffd27a}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}.kp .card .v{font-size:26px;font-weight:800;margin-top:4px}.kp .card .l{color:var(--mut);font-size:12px}
+.modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:14px;z-index:9}.modal.on{display:flex}
+.box{background:#fff;color:#111;border-radius:10px;padding:18px;max-width:380px;width:100%;max-height:90vh;overflow:auto;font-family:"Courier New",monospace;font-size:12.5px}
+.box pre{white-space:pre-wrap;word-break:break-all;background:#f1f1f1;padding:8px;border-radius:6px;font-size:11px}
+.sw{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="ban">DEMO del PMV con datos de ejemplo · No se conecta a Hacienda ni guarda datos de clientes reales · Los DTE de esta demo son simulados</div>
+<header>
+  <div class="logo">NEXUS <b>POS</b></div>
+  <div class="sw"><label style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="cont" style="width:auto"> Simular caída de Hacienda (contingencia)</label></div>
+  <nav>
+    <button data-t="caja" class="on">Caja</button><button data-t="ventas">Ventas / DTE</button><button data-t="resumen">Resumen</button>
+  </nav>
+</header>
+<main>
+<section id="t-caja" class="pos">
+  <div class="card"><h3 style="margin-top:0">Productos</h3><div class="grid" id="prods"></div></div>
+  <div class="card">
+    <h3 style="margin-top:0">Venta actual</h3>
+    <div id="cart"></div>
+    <div class="row"><span>Subtotal sin IVA</span><b id="base">$0.00</b></div>
+    <div class="row"><span>IVA 13%</span><b id="iva">$0.00</b></div>
+    <div class="row"><span>TOTAL</span><span class="tot" id="total">$0.00</span></div>
+    <label>Tipo de documento</label>
+    <select id="tipo"><option value="01">Factura (01) · Consumidor final</option><option value="03">Crédito Fiscal (03)</option></select>
+    <div id="ccf" class="hide"><label>Cliente (razón social)</label><input id="cli" placeholder="Ej. Comercial El Oriente, S.A. de C.V."><label>NIT</label><input id="nit" placeholder="0614-000000-000-0"><label>NRC</label><input id="nrc" placeholder="123456-7"></div>
+    <label>Forma de pago</label>
+    <select id="pago"><option>Efectivo</option><option>Tarjeta</option></select>
+    <div id="efe"><label>Efectivo recibido</label><input id="rec" type="number" step="0.01" placeholder="0.00"><div class="row"><span>Cambio</span><b id="cambio">$0.00</b></div></div>
+    <div style="display:flex;gap:8px;margin-top:12px"><button class="btn d" id="vaciar">Vaciar</button><button class="btn p" id="cobrar" style="flex:1">Cobrar y emitir DTE</button></div>
+  </div>
+</section>
+<section id="t-ventas" class="hide card">
+  <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap"><button class="btn p" id="transmitir">Transmitir pendientes a Hacienda (simulado)</button><button class="btn d" id="reset">Reiniciar demo</button></div>
+  <div style="overflow:auto"><table><thead><tr><th>N.° control</th><th>Fecha</th><th>Tipo</th><th>Total</th><th>Pago</th><th>Estado</th><th></th></tr></thead><tbody id="vt"></tbody></table></div>
+</section>
+<section id="t-resumen" class="hide">
+  <div class="kp" id="kp"></div>
+  <div class="card"><h3 style="margin-top:0">Productos más vendidos</h3><table><tbody id="top"></tbody></table></div>
+</section>
+</main>
+<div class="modal" id="modal"><div class="box" id="ticket"></div></div>
+<script>
+const PRODS=[["Helado 1 bola",0.75],["Helado 2 bolas",1.25],["Cono sencillo",1.00],["Cono doble",1.75],["Barquillo",1.50],["Sundae",2.25],["Malteada",2.75],["Paleta de crema",0.80],["Paleta de agua",0.50],["Litro de helado",5.50],["Agua 600 ml",0.60],["Gaseosa 355 ml",0.90]];
+let mem={},store={get(k){try{return localStorage.getItem(k)}catch(e){return mem[k]||null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){mem[k]=v}}};
+let ventas=JSON.parse(store.get("nx_ventas")||"null"),cart={},seq=parseInt(store.get("nx_seq")||"0");
+function seed(){ // datos de ejemplo
+  ventas=[];let d=new Date();
+  for(let i=0;i<14;i++){let it=[],n=1+i%3;for(let j=0;j<n;j++){let p=PRODS[(i+j*3)%PRODS.length];it.push({n:p[0],p:p[1],q:1+(i+j)%2})}
+    let t=it.reduce((s,x)=>s+x.p*x.q,0);seq++;ventas.push(doc(it,t,i%5==0?"03":"01",i%2?"Tarjeta":"Efectivo",i==13?"CONTINGENCIA":"PROCESADO",new Date(d-(14-i)*36e5)))}
+  save()}
+function uuid(){return"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{let r=Math.random()*16|0;return(c=="x"?r:r&3|8).toString(16).toUpperCase()})}
+function doc(items,total,tipo,pago,estado,fecha,cli){
+  let base=+(total/1.13).toFixed(2),iva=+(total-base).toFixed(2);
+  return{ctrl:"DTE-"+tipo+"-M001P001-"+String(seq).padStart(15,"0"),cod:uuid(),fecha:fecha.toISOString(),tipo,items,total:+total.toFixed(2),base,iva,pago,estado,cli:cli||null,sello:estado=="PROCESADO"?"2026"+uuid().replace(/-/g,"").slice(0,34):null}}
+function save(){store.set("nx_ventas",JSON.stringify(ventas));store.set("nx_seq",seq)}
+const $=s=>document.querySelector(s),m=n=>"$"+n.toFixed(2);
+$("#prods").innerHTML=PRODS.map((p,i)=>`<button class="prod" data-i="${i}"><div class="n">${p[0]}</div><div class="p">${m(p[1])}</div></button>`).join("");
+$("#prods").onclick=e=>{let b=e.target.closest(".prod");if(!b)return;let i=b.dataset.i;cart[i]=(cart[i]||0)+1;draw()};
+function totalc(){return Object.entries(cart).reduce((s,[i,q])=>s+PRODS[i][1]*q,0)}
+function draw(){
+  let t=totalc(),b=t/1.13;
+  $("#cart").innerHTML=Object.keys(cart).length?Object.entries(cart).map(([i,q])=>`<div class="row"><span>${PRODS[i][0]}</span><span class="q"><button data-a="-" data-i="${i}">−</button> ${q} <button data-a="+" data-i="${i}">+</button></span><b>${m(PRODS[i][1]*q)}</b></div>`).join(""):'<div style="color:var(--mut);padding:10px 0">Toca un producto para agregarlo.</div>';
+  $("#total").textContent=m(t);$("#base").textContent=m(b);$("#iva").textContent=m(t-b);
+  let r=parseFloat($("#rec").value)||0;$("#cambio").textContent=m(Math.max(0,r-t))}
+$("#cart").onclick=e=>{let b=e.target.closest("button");if(!b)return;let i=b.dataset.i;cart[i]+=b.dataset.a=="+"?1:-1;if(cart[i]<=0)delete cart[i];draw()};
+$("#rec").oninput=draw;$("#vaciar").onclick=()=>{cart={};draw()};
+$("#tipo").onchange=()=>$("#ccf").classList.toggle("hide",$("#tipo").value!="03");
+$("#pago").onchange=()=>$("#efe").classList.toggle("hide",$("#pago").value!="Efectivo");
+$("#cobrar").onclick=()=>{
+  let t=totalc();if(!t)return alert("Agrega productos a la venta.");
+  let tipo=$("#tipo").value,cli=null;
+  if(tipo=="03"){cli={n:$("#cli").value.trim(),nit:$("#nit").value.trim(),nrc:$("#nrc").value.trim()};if(!cli.n||!cli.nit||!cli.nrc)return alert("El Crédito Fiscal requiere razón social, NIT y NRC.")}
+  if($("#pago").value=="Efectivo"&&(parseFloat($("#rec").value)||0)<t)return alert("El efectivo recibido es menor al total.");
+  let it=Object.entries(cart).map(([i,q])=>({n:PRODS[i][0],p:PRODS[i][1],q}));seq++;
+  let v=doc(it,t,tipo,$("#pago").value,$("#cont").checked?"CONTINGENCIA":"PROCESADO",new Date(),cli);
+  ventas.push(v);save();cart={};$("#rec").value="";draw();ver(ventas.length-1)};
+function ver(i){let v=ventas[i];
+  $("#ticket").innerHTML=`<div style="text-align:center"><b>HELADERÍA DEMO, S.A. DE C.V.</b><br>NIT 0000-000000-000-0 · NRC 000000-0<br>${v.tipo=="01"?"FACTURA":"COMPROBANTE DE CRÉDITO FISCAL"}</div><hr>
+  ${v.cli?`Cliente: ${v.cli.n}<br>NIT: ${v.cli.nit} · NRC: ${v.cli.nrc}<hr>`:""}
+  ${v.items.map(x=>`${x.q} x ${x.n}<span style="float:right">${m(x.p*x.q)}</span><br>`).join("")}<hr>
+  Subtotal sin IVA<span style="float:right">${m(v.base)}</span><br>IVA 13%<span style="float:right">${m(v.iva)}</span><br><b>TOTAL<span style="float:right">${m(v.total)}</span></b><hr>
+  Pago: ${v.pago}<br>Control: ${v.ctrl}<br>Cód. generación: ${v.cod}<br>Estado: <b>${v.estado}</b>${v.estado=="CONTINGENCIA"?" (se transmitirá al restablecerse el servicio)":""}<br>${v.sello?"Sello: "+v.sello+"<br>":""}
+  <div style="text-align:center;margin:10px 0"><svg width="90" height="90" viewBox="0 0 9 9">${[...v.cod.replace(/-/g,"")].slice(0,81).map((c,k)=>parseInt(c,16)%2?`<rect x="${k%9}" y="${(k/9)|0}" width="1" height="1"/>`:"").join("")}</svg><br><small>QR de consulta (simulado)</small></div>
+  <details><summary>Ver JSON del DTE (simulado)</summary><pre>${JSON.stringify({identificacion:{version:v.tipo=="01"?1:3,ambiente:"00",tipoDte:v.tipo,numeroControl:v.ctrl,codigoGeneracion:v.cod,fecEmi:v.fecha.slice(0,10)},resumen:{totalGravada:v.base,totalIva:v.iva,montoTotalOperacion:v.total},selloRecibido:v.sello},null,1)}</pre></details>
+  <div style="display:flex;gap:8px;margin-top:10px"><button class="btn" onclick="window.print()" style="color:#111">Imprimir</button><button class="btn p" onclick="document.getElementById('modal').classList.remove('on')">Cerrar</button></div>`;
+  $("#modal").classList.add("on")}
+function tabla(){
+  $("#vt").innerHTML=ventas.slice().reverse().map((v,k)=>{let i=ventas.length-1-k;return`<tr><td>${v.ctrl.slice(0,32)}…</td><td>${new Date(v.fecha).toLocaleString("es-SV")}</td><td>${v.tipo=="01"?"Factura":"CCF"}</td><td>${m(v.total)}</td><td>${v.pago}</td><td><span class="tag ${v.estado=="PROCESADO"?"ok":"cont"}">${v.estado}</span></td><td><button class="btn" onclick="ver(${i})">Ver</button></td></tr>`}).join("")}
+$("#transmitir").onclick=()=>{let n=0;ventas.forEach(v=>{if(v.estado=="CONTINGENCIA"){v.estado="PROCESADO";v.sello="2026"+uuid().replace(/-/g,"").slice(0,34);n++}});save();tabla();alert(n?n+" documento(s) transmitido(s) (simulado).":"No hay documentos en contingencia.")};
+$("#reset").onclick=()=>{if(confirm("¿Reiniciar la demo con los datos de ejemplo?")){seq=0;seed();tabla();resumen()}};
+function resumen(){
+  let tot=ventas.reduce((s,v)=>s+v.total,0),pr=ventas.filter(v=>v.estado=="PROCESADO").length,ct=ventas.length-pr;
+  $("#kp").innerHTML=[["Ventas totales",m(tot)],["Documentos emitidos",ventas.length],["DTE procesados",(ventas.length?pr/ventas.length*100:0).toFixed(1)+"%"],["En contingencia",ct],["Ticket promedio",m(ventas.length?tot/ventas.length:0)],["IVA generado",m(ventas.reduce((s,v)=>s+v.iva,0))]].map(x=>`<div class="card"><div class="l">${x[0]}</div><div class="v">${x[1]}</div></div>`).join("");
+  let c={};ventas.forEach(v=>v.items.forEach(x=>c[x.n]=(c[x.n]||0)+x.q));
+  $("#top").innerHTML=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([n,q])=>`<tr><td>${n}</td><td style="text-align:right"><b>${q}</b> uds</td></tr>`).join("")}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x==b));["caja","ventas","resumen"].forEach(t=>$("#t-"+t).classList.toggle("hide",t!=b.dataset.t));if(b.dataset.t=="ventas")tabla();if(b.dataset.t=="resumen")resumen()});
+$("#modal").onclick=e=>{if(e.target.id=="modal")$("#modal").classList.remove("on")};
+if(!ventas||!ventas.length){ventas=[];seed()}
+draw();
+</script>
+</body>
+</html>
