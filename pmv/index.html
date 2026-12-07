@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXUS POS · Contrata tu punto de venta con DTE</title>
+<style>
+:root{--bg:#0b1219;--card:#152130;--line:#243449;--tx:#eaf1f8;--mut:#93a7bc;--ac:#22c3a6}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--tx);line-height:1.5}
+.ban{background:#3a2f0b;color:#ffd27a;font-size:13px;padding:7px 14px;text-align:center}
+.w{max-width:1000px;margin:auto;padding:0 18px}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 0}
+.logo{font-weight:800;font-size:20px}.logo b{color:var(--ac)}
+.btn{display:inline-block;background:var(--ac);color:#06241f;font-weight:700;border:0;border-radius:10px;padding:13px 22px;font-size:16px;cursor:pointer;text-decoration:none}
+.btn.o{background:transparent;color:var(--tx);border:1px solid var(--line)}
+.hero{padding:50px 0 30px}.hero h1{font-size:clamp(30px,5vw,48px);margin:0 0 14px;line-height:1.1}.hero h1 span{color:var(--ac)}
+.hero p{color:var(--mut);font-size:18px;max-width:620px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:22px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h3{margin:0 0 6px}.card p{margin:0;color:var(--mut);font-size:15px}
+h2{font-size:28px;margin:44px 0 6px}
+.price{font-size:44px;font-weight:800;color:var(--ac)}.price small{font-size:16px;color:var(--mut)}
+ul{padding-left:18px;color:var(--mut)}
+.pay{display:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;max-width:460px;margin:20px auto 60px}
+.pay.on{display:block}
+label{display:block;font-size:12px;color:var(--mut);margin:12px 0 4px}
+input{width:100%;background:#0b1520;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:11px;font-size:15px}
+.r{display:flex;gap:10px}.warn{background:#2b2208;color:#ffd27a;border-radius:8px;padding:9px 12px;font-size:13px;margin-bottom:6px}
+.ok{text-align:center}.ok .c{font-size:52px}
+footer{border-top:1px solid var(--line);padding:22px 0;color:var(--mut);font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<div class="ban">PMV de NEXUS GUARD · La pasarela de pago es una simulación: no cobra ni guarda datos</div>
+<div class="w">
+<header><div class="logo">NEXUS <b>POS</b></div><a class="btn o" href="#pago" onclick="abrir()">Contratar</a></header>
+<section class="hero">
+<h1>Factura electrónica y caja en <span>un solo sistema</span></h1>
+<p>Nexus POS es el punto de venta con DTE para comercios de San Miguel y el oriente de El Salvador. Emite Factura y Crédito Fiscal, sigue vendiendo aunque se caiga el internet y te deja el IVA listo.</p>
+<p style="margin-top:20px"><a class="btn" href="#pago" onclick="abrir()">Contratar por $29/mes</a> &nbsp; <a class="btn o" href="../demo/">Probar la demo</a></p>
+</section>
+<h2>Lo que resuelve</h2>
+<div class="grid">
+<div class="card"><h3>Facturación DTE</h3><p>Factura, Crédito Fiscal, notas de crédito y débito, con envío al correo de tu cliente.</p></div>
+<div class="card"><h3>Modo contingencia</h3><p>Si Hacienda o el internet fallan, vendes igual y el sistema transmite después.</p></div>
+<div class="card"><h3>Caja e inventario</h3><p>Cierre de caja, tickets térmicos e inventario sencillo para tu mostrador.</p></div>
+<div class="card"><h3>Libros de IVA</h3><p>Reportes listos para imprimir, sin armarlos a mano cada mes.</p></div>
+</div>
+<h2>Un solo plan, sin letra pequeña</h2>
+<div class="card" style="max-width:420px"><h3>Plan Negocio</h3><div class="price">$29<small> /mes</small></div>
+<ul><li>1 punto de venta con DTE</li><li>Soporte por WhatsApp</li><li>Capacitación inicial</li><li>30 días de garantía</li></ul>
+<a class="btn" href="#pago" onclick="abrir()" style="width:100%;text-align:center">Contratar ahora</a></div>
+<h2 id="pago">Contratar</h2>
+<div class="pay" id="pay">
+<div id="f">
+<div class="warn">Pasarela de demostración. No ingreses una tarjeta real: usa 4242 4242 4242 4242.</div>
+<label>Nombre del negocio</label><input id="nom" placeholder="Ej. Heladería La Esquina">
+<label>Correo</label><input id="mail" type="email" placeholder="tucorreo@ejemplo.com">
+<label>Número de tarjeta</label><input id="num" inputmode="numeric" placeholder="4242 4242 4242 4242" maxlength="19">
+<div class="r"><div style="flex:1"><label>Vence</label><input id="ven" placeholder="MM/AA" maxlength="5"></div><div style="flex:1"><label>CVC</label><input id="cvc" placeholder="123" maxlength="4"></div></div>
+<p id="err" style="color:#ff9b9b;font-size:13px;min-height:18px"></p>
+<button class="btn" style="width:100%" onclick="pagar()">Pagar $29.00 (simulación)</button>
+</div>
+<div id="ok" class="ok" style="display:none"><div class="c">✅</div><h3>Pago simulado aprobado</h3><p style="color:var(--mut)" id="msg"></p><p><a class="btn" href="../demo/">Entrar al sistema (demo)</a></p><p style="font-size:12px;color:var(--mut)">No se realizó ningún cobro.</p></div>
+</div>
+</div>
+<footer>NEXUS GUARD · San Miguel, El Salvador · WhatsApp +503 7454-4579</footer>
+<script>
+const $=i=>document.getElementById(i);
+function abrir(){$("pay").classList.add("on")}
+$("num").oninput=e=>e.target.value=e.target.value.replace(/\D/g,"").slice(0,16).replace(/(.{4})/g,"$1 ").trim();
+$("ven").oninput=e=>{let v=e.target.value.replace(/\D/g,"").slice(0,4);e.target.value=v.length>2?v.slice(0,2)+"/"+v.slice(2):v};
+function pagar(){
+  let n=$("num").value.replace(/\s/g,"");
+  if(!$("nom").value.trim()||!/^\S+@\S+\.\S+$/.test($("mail").value))return $("err").textContent="Completa el nombre y un correo válido.";
+  if(n!=="4242424242424242")return $("err").textContent="Esta pasarela es de prueba: usa la tarjeta 4242 4242 4242 4242.";
+  if(!/^\d{2}\/\d{2}$/.test($("ven").value)||!/^\d{3,4}$/.test($("cvc").value))return $("err").textContent="Revisa la fecha de vencimiento y el CVC.";
+  $("f").style.display="none";$("ok").style.display="block";$("msg").textContent="Gracias, "+$("nom").value.trim()+". Referencia simulada NX-"+Math.random().toString(36).slice(2,8).toUpperCase()+".";
+}
+if(location.hash=="#pago")abrir();
+</script>
+</body>
+</html>
